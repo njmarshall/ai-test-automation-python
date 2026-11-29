@@ -34,15 +34,18 @@ Usage
 
     result = agent.heal(
         failing_test_path="projects/healthcare_fhir/api/tests/test_patient.py",
-        error_message="AssertionError: Expected status 201, got 422",
+        error_message="KeyError: 'birthDate'",
         spec_context="POST /Patient — create FHIR R4 Patient resource",
     )
 
     print(result.summary())
-    # Healing result: PASS
-    # Fix applied: updated status assertion to accept 201 or 422
-    # Quality score: 0.85
-    # Cost: $0.0023
+    # Healing result: PASS   (only if every assertion survived unchanged)
+
+    # An assertion failure is never healed. It is a real bug:
+    agent.heal(..., error_message="AssertionError: Expected status 201, got 422", ...)
+    # Healing result: REFUSED
+    # (Before the healing policy, this example "healed" == 201 into
+    #  in (201, 422). See shared/agent/healing_policy.py.)
 """
 
 from __future__ import annotations
@@ -53,6 +56,7 @@ from pathlib import Path
 from typing import Optional
 
 from shared.config.models import GENERATOR_MODEL
+from shared.agent.healing_policy import check_fix, classify_failure
 from shared.guardrails.input_guard import InputGuard
 from shared.guardrails.output_guard import OutputGuard
 from shared.jira.jira_notifier import JiraNotifier
@@ -67,7 +71,7 @@ from shared.observability.ai_observer import AiObserver
 class HealingResult:
     """Result of a single self-healing attempt."""
     test_path:      str
-    status:         str           # "PASS", "FAIL", "REJECTED", "ERROR"
+    status:         str           # "PASS", "FAIL", "REJECTED", "REFUSED", "ERROR"
     fix_applied:    Optional[str] = None
     quality_score:  Optional[float] = None
     cost_usd:       float = 0.0
@@ -179,6 +183,19 @@ class SelfHealingAgent:
                 failures=[f"Could not read test file: {failing_test_path}"],
             )
 
+        # Step 1b — Policy gate before Claude: an assertion failure is a real bug.
+        # Refused without an API call, so it costs nothing.
+        if classify_failure(error_message) == "assertion":
+            return HealingResult(
+                test_path=failing_test_path,
+                status="REFUSED",
+                failures=[
+                    "Assertion failure treated as a real bug, not healed. "
+                    "The system returned something the test did not expect: "
+                    + error_message[:200]
+                ],
+            )
+
         # Step 2 — Build the fix prompt
         raw_prompt = self._build_fix_prompt(
             test_code=test_code,
@@ -209,6 +226,18 @@ class SelfHealingAgent:
                 status="REJECTED",
                 failures=validation.failures,
                 warnings=validation.warnings,
+                cost_usd=self._observer.total_cost_usd,
+                duration_ms=self._observer.average_duration_ms,
+            )
+
+        # Step 5b — Policy gate after Claude: the fix may change how the test
+        # runs, never what it expects. Any removed or altered assertion rejects it.
+        verdict = check_fix(test_code, generated_fix)
+        if not verdict.allowed:
+            return HealingResult(
+                test_path=failing_test_path,
+                status="REJECTED",
+                failures=verdict.violations,
                 cost_usd=self._observer.total_cost_usd,
                 duration_ms=self._observer.average_duration_ms,
             )
@@ -283,11 +312,14 @@ API SPEC CONTEXT:
 
 INSTRUCTIONS:
 1. Identify the root cause of the failure
-2. Fix ONLY the failing assertion or method
-3. Do not rewrite the entire test file
-4. Return ONLY the corrected Python code
-5. Preserve all existing test methods
-6. Use the existing framework (FhirValidator, FhirClient, etc.)
+2. Fix how the test runs (setup, field paths, timeouts, test data, imports)
+3. NEVER change, remove or loosen an assertion or an expected value.
+   Every assert and every validator check must stay exactly as it is.
+   If the only fix is to change what the test expects, reply: CANNOT_HEAL
+4. Do not rewrite the entire test file
+5. Return ONLY the corrected Python code
+6. Preserve all existing test methods
+7. Use the existing framework (FhirValidator, FhirClient, etc.)
 
 Return the complete fixed test file:"""
 

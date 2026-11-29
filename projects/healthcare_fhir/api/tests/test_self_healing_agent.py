@@ -77,11 +77,11 @@ from projects.healthcare_fhir.api.client.fhir_client import FhirClient
 class TestPatient:
     def test_create_patient(self, fhir_client: FhirClient) -> None:
         response = fhir_client.create_patient({})
-        assert response.status_code in (201, 422)
+        assert response.status_code == 201
 """):
             result = agent.heal(
                 failing_test_path=str(test_file),
-                error_message="Expected 201, got 422",
+                error_message="KeyError: 'resourceType'",
                 spec_context="POST /Patient John Smith SSN 123-45-6789",
             )
 
@@ -110,15 +110,21 @@ class TestPatient:
 """):
             result = agent.heal(
                 failing_test_path=str(test_file),
-                error_message="AssertionError",
+                error_message="ImportError: cannot import name 'FhirClient'",
                 spec_context="POST /Patient",
             )
 
         assert result.status == "REJECTED"
         assert any("hardcoded password" in f for f in result.failures)
 
-    def test_heal_passes_with_valid_fix(self, tmp_path) -> None:
-        """Agent returns PASS when fix is valid and safe."""
+    def test_heal_rejects_fix_that_loosens_the_assertion(self, tmp_path) -> None:
+        """
+        A fix that loosens == 201 into in (201, 422) is REJECTED.
+
+        Until November 29, 2026 this test was named test_heal_passes_with_valid_fix
+        and asserted PASS for exactly this fix. A real bug (the API returning 422)
+        would have been healed into a green test. See shared/agent/healing_policy.py.
+        """
         test_file = tmp_path / "test_patient.py"
         test_file.write_text("""
 import pytest
@@ -144,12 +150,13 @@ class TestPatient:
 """):
             result = agent.heal(
                 failing_test_path=str(test_file),
-                error_message="Expected 201, got 422",
+                error_message="httpx.ReadTimeout: timed out",
                 spec_context="POST /Patient FHIR R4",
             )
 
-        assert result.status == "PASS"
-        assert result.passed
+        assert result.status == "REJECTED"
+        assert not result.passed
+        assert any("assert response.status_code == 201" in f for f in result.failures)
 
     def test_metrics_available_after_healing(self, tmp_path) -> None:
         """Observer records metrics after healing attempt."""

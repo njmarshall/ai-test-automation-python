@@ -191,13 +191,13 @@ Short version of the [full plan](docs/Framework_Improvement_Plan_2027.docx). Fou
 | Phase | Window | What gets built | Article |
 |---|---|---|---|
 | A. Foundation close-out | Nov 16 to Dec 15, 2026 | Flaky registry and CI job, test pyramid audit, coverage policy, nightly scheduled run, pinned model version, oasdiff provider contract | The Spreadsheet Is Not Dead |
-| B. Observability and the diagnose step | Dec 2026 to Jan 2027 | LLM cost telemetry, baseline versioning, Cohen's kappa on judge changeover, Allure trend history, HealingPolicy allowlist merged, Triage Agent | The Diagnose Step Nobody Builds |
+| B. Observability and the diagnose step | Dec 2026 to Jan 2027 | LLM cost telemetry, baseline versioning, Cohen's kappa on judge changeover, Allure trend history, HealingPolicy merged (done Nov 29), Triage Agent | The Diagnose Step Nobody Builds |
 | C. Test data platform | Jan to Feb 2027 | Three tiers (static, per run, scheduled), analyst-owned sheet columns (`enabled`, `tier`, `risk`, `owner`, `origin`), DataGuard at collection time, TestDataAgent with a proposed tab and human approval | Who Guards the Test Data? and The Agent That Proposes but Never Approves |
 | D. FAANG readiness and Java parity | Feb to Mar 2027 | Chaos suite, ONBOARDING.md, ADRs, k6 gates, mutation testing, Java ExcelDataProvider with Apache POI, property-based tests (Hypothesis) on loan amortisation and payments idempotency, started early on the PHI scrubber | Where Does This Test Belong? |
 | E. Completing the agent set | Apr to Jun 2027 | Test Selection Agent, Regression Seed Agent, Guardrail Red-Team Agent, Ticket Retesting Agent, Q2 2027 roadmap | Every Escape Is a Seed, Attacking Your Own Guardrails, The Agent That Retests but Never Closes |
 | F. Sustain and publish | Jul to Nov 2027 | Quarterly reviews, monthly dependency updates, article series to 25 to 30, book outline | |
 
-**Agent inventory:** built: SelfHealingAgent, ExploratoryTestAgent, ClaudeJudge evaluator, HITL via JiraNotifier, TicketRetestAgent core (started early from Phase E; reruns tests on a fixed ticket, reopens on failure, never closes). Planned: Triage (B), TestData (C), Test Selection, Regression Seed, Guardrail Red-Team (E), live JIRA wiring for the retest agent. Deliberately not built: Debate, Supervisor, Orchestrator-Subagent.
+**Agent inventory:** built: SelfHealingAgent (with a healing policy: assertion failures are refused as real bugs, and any fix that removes or changes an expectation is rejected), ExploratoryTestAgent, ClaudeJudge evaluator, HITL via JiraNotifier, TicketRetestAgent core (started early from Phase E; reruns tests on a fixed ticket, reopens on failure, never closes). Planned: Triage (B), TestData (C), Test Selection, Regression Seed, Guardrail Red-Team (E), live JIRA wiring for the retest agent. Deliberately not built: Debate, Supervisor, Orchestrator-Subagent.
 
 **Next review:** February 1, 2027.
 

@@ -1,3 +1,27 @@
+## 2026-11-29
+- fix(agent): self-healing may change how a test runs, never what it expects (12-month plan Phase B)
+  - Found: SelfHealingAgent's prompt told Claude to "fix ONLY the failing assertion", its docstring example healed
+    `status == 201` into `status in (201, 422)`, and test_heal_passes_with_valid_fix asserted PASS for exactly that fix.
+    A real bug (the API returning 422) would have been healed into a green test with a JIRA ticket calling it healed
+  - new: shared/agent/healing_policy.py with two gates
+    - Before Claude: an assertion failure is classified as a real bug and REFUSED without an API call (no cost)
+    - After Claude: every expectation in the original test (assert statements, pytest.raises, and validator checks
+      such as .status(201) or .field_equals("id", x)) must survive unchanged; any removed, loosened or rewritten
+      expectation REJECTS the fix. Adding expectations is allowed. Fenced code from Claude is unwrapped first
+    - Accepted trade-off: a field rename inside an assertion is also rejected; the gate may refuse a good heal but
+      must never accept a bad one
+  - SelfHealingAgent: both gates wired in; new status REFUSED; prompt now says never change an assertion and to reply
+    CANNOT_HEAL instead; misleading docstring example replaced
+  - Tests: test_heal_passes_with_valid_fix renamed test_heal_rejects_fix_that_loosens_the_assertion and now asserts
+    REJECTED. Three other agent and JIRA tests switched from assertion errors to timeouts, import and key errors so
+    they still test what they meant to test, and the JIRA hook test's "fix" no longer throws away every assertion
+  - new: tests/unit/test_healing_policy.py (29 tests): 8 must-refuse fixes (loosened status, changed status, changed
+    value, removed check, deleted assert, assert True, widened exception, vacuous assert), plus duplicates, prose and
+    syntax errors; 4 must-allow fixes; 3 end-to-end agent tests. Against the previous agent, the refuse-assertion and
+    reject-loosened tests fail: it called Claude on a real bug and passed the loosened fix
+  - Coverage: healing_policy.py 94.2%, agent package 80.6%, overall 85.1%. Floors raised: agent 78 to 80, overall 84 to 85
+  - pytest -m unit: 385 tests (384 passed, 1 skipped)
+
 ## 2026-11-27
 - ci(nightly): nightly flake hunt so order and timing dependencies are caught the next morning
   - new: tests/plugins/shuffle_order.py. Opt-in seeded random test order (SHUFFLE_SEED); the seed prints in the

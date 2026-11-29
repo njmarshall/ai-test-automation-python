@@ -243,7 +243,10 @@ class TestSelfHealingAgentJiraHook(unittest.TestCase):
         agent._output_guard.validate       = lambda _: MagicMock(
             passed=True, failures=[], warnings=[]
         )
-        agent._generate_fix                = lambda _: "def test_x(): assert True"
+        # A fix that keeps every assertion of the original test (the file
+        # unchanged plus a comment), so the healing policy allows it.
+        original = open("projects/healthcare_fhir/api/tests/test_patient.py").read()
+        agent._generate_fix                = lambda _: original + "\n# timeout raised\n"
 
         mock_jira_result = JiraTicketResult(
             created=True, ticket_key="SDET-99",
@@ -253,7 +256,7 @@ class TestSelfHealingAgentJiraHook(unittest.TestCase):
 
         healing = agent.heal(
             failing_test_path="projects/healthcare_fhir/api/tests/test_patient.py",
-            error_message="AssertionError: Expected 200, got 404",
+            error_message="httpx.ReadTimeout: timed out",
             spec_context="GET /Patient — FHIR R4",
         )
 
