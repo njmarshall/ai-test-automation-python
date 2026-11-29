@@ -31,6 +31,24 @@ import pytest
 
 from projects.fintech.ui.pages.coinbase_page import CoinbasePage
 
+BOT_CHECK_SKIP_REASON = (
+    "Blocked by Cloudflare bot protection on a third-party site; "
+    "not a product result"
+)
+
+
+def _open_price_page(coinbase_page: CoinbasePage) -> None:
+    """
+    Navigate to the price page, and skip the test if Cloudflare served its
+    bot check instead (seen on GitHub Actions runners since 2026-11-27).
+
+    Only the bot check skips. Navigation errors and every assertion after
+    this call still fail the test as before.
+    """
+    coinbase_page.navigate_to_prices()
+    if coinbase_page.is_bot_challenge():
+        pytest.skip(BOT_CHECK_SKIP_REASON)
+
 
 @pytest.mark.fintech
 @pytest.mark.ui
@@ -63,7 +81,7 @@ class TestCoinbaseUI:
         - Page title contains 'Coinbase' or 'price' or 'crypto'
         - Page loaded within 10s SLA
         """
-        coinbase_page.navigate_to_prices()
+        _open_price_page(coinbase_page)
 
         coinbase_page.assert_url_contains("coinbase.com")
 
@@ -95,7 +113,7 @@ class TestCoinbaseUI:
         - Page loads successfully
         - 'Bitcoin' or 'BTC' text visible on page
         """
-        coinbase_page.navigate_to_prices()
+        _open_price_page(coinbase_page)
 
         coinbase_page.assert_url_contains("coinbase.com")
 
@@ -123,7 +141,7 @@ class TestCoinbaseUI:
         - Page loads successfully
         - 'Ethereum' or 'ETH' text visible on page
         """
-        coinbase_page.navigate_to_prices()
+        _open_price_page(coinbase_page)
 
         coinbase_page.assert_url_contains("coinbase.com")
 
