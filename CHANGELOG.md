@@ -1,3 +1,23 @@
+## 2026-12-02
+- feat(agent): Triage Agent classifies every CI failure by root cause and routes it (12-month plan Phase B)
+  - new: shared/agent/triage_agent.py. Reads JUnit XML; ordered rules classify each failure as environment,
+    missing_config, tooling, timing, schema_drift, known_flaky, real_bug or unknown, with the matched evidence;
+    groups failures by normalised message; routes each category to who acts. Only timing and schema_drift are
+    healable. A model classifier is consulted only when no rule matches, sees a PHI-scrubbed message, and cannot
+    invent a category or claim known_flaky
+  - Built against real data: the live-API suite run with no internet gave 95 failures. Triage: 92 environment,
+    2 missing secret, 1 tooling, 0 real bugs, 5 root causes
+  - Found in that data: 2 AssertionErrors (assert 0 == 201) came from the performance harness recording a missing
+    HTTP response as status 0. The November 29 healing gate alone would have called them real bugs. Rule: status 0
+    means no response, never "the API said no"
+  - Fixed while building: run-level causes (network, secrets, tooling) now win over the flaky registry, so a
+    known-flaky label can never hide an outage; pytest setup-error wrappers group with the same error in a test body;
+    node ids are pasteable into pytest
+  - nightly.yml: on failure, triages every JUnit report, writes the summary to the GitHub run page, and includes it
+    in the failure issue
+  - new: tests/unit/test_triage_agent.py (29 tests) using the real captured messages
+  - Coverage: triage_agent.py 98.6%, agent package 85.2%, overall 86.4%. Floors raised: agent 80 to 85, overall 85 to 86
+
 ## 2026-11-29
 - fix(agent): self-healing may change how a test runs, never what it expects (12-month plan Phase B)
   - Found: SelfHealingAgent's prompt told Claude to "fix ONLY the failing assertion", its docstring example healed

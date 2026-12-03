@@ -90,6 +90,14 @@ jobs:
           name: junit-nightly
           path: reports/
 
+      # Triage Agent: classify every failure (real bug, environment, missing
+      # secret, tooling, timing, schema drift, known flaky) and group by root cause.
+      - name: Triage failures
+        if: failure()
+        run: |
+          python -m shared.agent.triage_agent reports/*.xml | tee reports/triage.md
+          cat reports/triage.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Open or update failure issue
         if: failure()
         env:
@@ -99,8 +107,12 @@ jobs:
           TITLE="Nightly health check failing"
           EXISTING=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number')
           if [ -n "$EXISTING" ]; then
-            gh issue comment "$EXISTING" --body "Still failing on $(date -u +%Y-%m-%d). Run: $RUN_URL"
+            gh issue comment "$EXISTING" --body "Still failing on $(date -u +%Y-%m-%d). Run: $RUN_URL
+
+          $(cat reports/triage.md 2>/dev/null)"
           else
             gh issue create --title "$TITLE" \
-              --body "The nightly unit and Excel test run failed on $(date -u +%Y-%m-%d). Run: $RUN_URL. Close this issue once the nightly run is green again."
+              --body "The nightly run failed on $(date -u +%Y-%m-%d). Run: $RUN_URL. Close this issue once the nightly run is green again.
+
+          $(cat reports/triage.md 2>/dev/null)"
           fi
