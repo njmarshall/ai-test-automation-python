@@ -1,3 +1,19 @@
+## 2026-12-03
+- fix(triage): an invalid or revoked API key is a config problem, never "known flaky"
+  - Found from the December 2 CI failure: anthropic.AuthenticationError 401 "invalid x-api-key" in the deepeval job.
+    That test is in the flaky registry, so the Triage Agent labelled it known_flaky and hid an invalid secret
+  - New rule invalid_credentials (missing_config, run-level, so it wins over the flaky registry). Matches
+    credential-specific text only; a bare "assert 401 == 200" from an API under test stays a real_bug
+  - 2 new tests using the exact message from the CI log
+- fix(deepeval): no retries on a rejected credential
+  - test_ai_generated_tests_are_relevant retried 4 times on the invalid key, delaying the real error.
+    Its flaky marker now has rerun_except=["AuthenticationError", "PermissionDeniedError"]
+  - Verified in a scratch suite: an AuthenticationError fails at once with no rerun; a judge-score failure still reruns
+- docs(changelog): corrected the 2026-11-27 claim that the nightly flake hunt was verified with the exact CI command.
+  Verification now uses plain `pytest`, as CI does: it reproduces the "No module named 'tests'" error with the old
+  command and passes with the fixed one (99344a8)
+- pytest -m unit (plain pytest, as CI runs it): 432 tests (431 passed, 1 skipped). Coverage gate passed
+
 ## 2026-12-02
 - feat(agent): Triage Agent classifies every CI failure by root cause and routes it (12-month plan Phase B)
   - new: shared/agent/triage_agent.py. Reads JUnit XML; ordered rules classify each failure as environment,
@@ -49,7 +65,10 @@
   - nightly.yml: two new steps on the offline set (unit, payments and scheduling sandboxes, SQL, per-event sequencer).
     Shuffled order with SHUFFLE_SEED set to the run number, so every night tries a new order; then 4 parallel workers.
     Unhandled exceptions in helper threads are errors in both
-  - Verified locally with the exact CI commands: 313 passed shuffled, 313 passed on 4 workers
+  - Verified locally: 313 passed shuffled, 313 passed on 4 workers. Correction (December 3): this was NOT verified with
+    the exact CI command. Locally it ran as `python -m pytest`, which puts the repo on the import path; CI runs plain
+    `pytest`, so `-p tests.plugins.shuffle_order` failed with "No module named 'tests'". Fixed in 99344a8 by running
+    the shuffled step with `python -m pytest`
 - fix(flaky): find and fix flaky tests by running the offline suite shuffled and in parallel
   - Method: the offline set (unit, local sandbox, Excel-driven; 417 tests) run 3 times in file order, then with a
     seeded random order, then on 4 parallel workers. File order: always green. Shuffled: errors in 2 of 3 runs.

@@ -65,7 +65,7 @@ class Category(Enum):
 ROUTE = {
     Category.REAL_BUG: "developers: the system returned something the test did not expect",
     Category.ENVIRONMENT: "CI owner: network, proxy, DNS or a sandbox that did not answer",
-    Category.MISSING_CONFIG: "CI owner: a secret or environment variable is not set",
+    Category.MISSING_CONFIG: "CI owner: a secret or environment variable is missing, invalid or expired",
     Category.TOOLING: "CI owner: a dependency or browser is missing from the runner",
     Category.TIMING: "self-healing agent may try (timeouts, polling strategy)",
     Category.SCHEMA_DRIFT: "self-healing agent may try (renamed or missing field)",
@@ -105,6 +105,13 @@ _RULES = [
      re.compile(r"ProxyError|ConnectError|ConnectionRefused|Connection refused|Name or service not known|"
                 r"getaddrinfo failed|Temporary failure in name resolution|Network is unreachable|"
                 r"not on the allow list|SSLError|RemoteDisconnected|ConnectionResetError", re.I)),
+    # An invalid or revoked credential is a run-level config problem. Matched on
+    # credential-specific text only, never on a bare 401: an API under test that
+    # wrongly returns 401 is a real bug. Found December 2, 2026: CI's Anthropic
+    # key went invalid, and a flaky-registry test hid it behind 4 retries.
+    ("invalid_credentials", Category.MISSING_CONFIG,
+     re.compile(r"AuthenticationError|authentication_error|invalid[ _-]x-api-key|invalid[ _-]api[ _-]key|"
+                r"API key (?:is )?(?:invalid|expired|revoked)", re.I)),
     ("missing_secret", Category.MISSING_CONFIG,
      re.compile(r"\b[A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD)\b[^\n]{0,40}\bnot set\b|"
                 r"environment variable [^\n]{0,60} (?:not set|missing)", re.I)),

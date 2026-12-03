@@ -91,7 +91,9 @@ class TestDeepEvalFhir:
     to keep evaluation fast and cost-effective.
     """
 
-    @pytest.mark.flaky(reruns=4, reruns_delay=3)
+    # Retry judge nondeterminism, never a rejected credential: a bad key does not
+    # become valid on retry, and retrying only delays the real error.
+    @pytest.mark.flaky(reruns=4, reruns_delay=3, rerun_except=["AuthenticationError", "PermissionDeniedError"])
     def test_ai_generated_tests_are_relevant(self) -> None:
         """
         Evaluate that AI-generated FHIR tests are relevant to the spec.

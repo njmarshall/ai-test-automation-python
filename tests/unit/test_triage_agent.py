@@ -33,6 +33,10 @@ NO_BROWSER = ('failed on setup with "playwright._impl._errors.Error: BrowserType
 STATUS_ZERO = "AssertionError: POST /Patient failed with 0\nassert 0 == 201"
 STATUS_ZERO_BARE = "AssertionError: assert 0 == 201"
 REAL_BUG = "AssertionError: Expected status 201, got 422"
+# Copied from the CI log of December 2, 2026 (deepeval job).
+INVALID_KEY = ("anthropic.AuthenticationError: Error code: 401 - {'type': 'error', 'error': "
+               "{'type': 'authentication_error', 'message': 'invalid x-api-key'}, "
+               "'request_id': 'req_011ChdyrFYh7T2c35KmvC4Ns'}")
 
 
 def _f(message, name="test_x", detail=""):
@@ -194,3 +198,16 @@ def test_cli(junit, capsys):
     assert main([]) == 2
     assert main([str(junit)]) == 0
     assert "3 failures" in capsys.readouterr().out
+
+
+def test_invalid_api_key_is_config_not_known_flaky():
+    # December 2 CI failure: this test is in the flaky registry, and the agent
+    # reported "known_flaky", which hid an invalid secret.
+    agent = _agent(flaky_tests={"test_ai_generated_tests_are_relevant"})
+    d = agent.diagnose(_f(INVALID_KEY, "test_ai_generated_tests_are_relevant"))
+    assert d.category is Category.MISSING_CONFIG
+    assert d.source == "invalid_credentials"
+
+
+def test_a_bare_401_from_the_api_under_test_is_still_a_real_bug():
+    assert _agent().diagnose(_f("AssertionError: assert 401 == 200")).category is Category.REAL_BUG
