@@ -61,7 +61,7 @@ jobs:
         env:
           SHUFFLE_SEED: ${{ github.run_number }}
         run: |
-          pytest tests/unit \
+          python -m pytest tests/unit \
             projects/payments/api/tests \
             projects/sql/api/tests \
             tests/integration/test_patient_scheduling_oracle.py \
