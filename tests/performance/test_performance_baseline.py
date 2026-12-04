@@ -26,6 +26,7 @@ class TestFhirPerformanceBaseline:
         result  = checker.measure_create_patient()
 
         print(f"\n{result.summary()}")
+        assert result.got_response, f"No HTTP response from POST /Patient: {result.error}"
         assert result.status_code == 201, (
             f"POST /Patient failed with {result.status_code}"
         )
@@ -39,6 +40,7 @@ class TestFhirPerformanceBaseline:
         # First create a patient to read
         creator = FhirPerformanceChecker()
         create_result = creator.measure_create_patient()
+        assert create_result.got_response, f"No HTTP response from POST /Patient: {create_result.error}"
         assert create_result.status_code == 201
 
         import httpx
@@ -60,6 +62,7 @@ class TestFhirPerformanceBaseline:
         result  = checker.measure_read_patient(patient_id)
 
         print(f"\n{result.summary()}")
+        assert result.got_response, f"No HTTP response from GET /Patient: {result.error}"
         assert result.status_code == 200
         assert result.passed_sla, (
             f"PERFORMANCE REGRESSION: GET /Patient took "

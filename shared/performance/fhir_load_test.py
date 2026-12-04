@@ -84,19 +84,33 @@ class FhirSLA:
 
 @dataclass
 class PerformanceResult:
-    """Result of a single performance measurement."""
+    """
+    Result of a single performance measurement.
+
+    status_code is None when no HTTP response arrived at all (connection
+    refused, proxy block, DNS failure, timeout), and `error` holds the real
+    cause. Before December 3, 2026 this case was recorded as status code 0
+    with the error discarded, so a blocked network surfaced as a misleading
+    "assert 0 == 201" that looked like an API bug.
+    """
     operation:   str
     duration_ms: float
-    status_code: int
+    status_code: Optional[int]
     passed_sla:  bool
     sla_limit_ms: int
+    error:       Optional[str] = None
+
+    @property
+    def got_response(self) -> bool:
+        return self.status_code is not None
 
     def summary(self) -> str:
         status = "PASS" if self.passed_sla else "FAIL"
+        outcome = f"HTTP {self.status_code}" if self.got_response else f"NO RESPONSE ({self.error})"
         return (
             f"{status} | {self.operation} | "
             f"{self.duration_ms:.0f}ms / {self.sla_limit_ms}ms SLA | "
-            f"HTTP {self.status_code}"
+            f"{outcome}"
         )
 
 
@@ -140,7 +154,7 @@ class FhirPerformanceChecker:
         import httpx
 
         payload = self._build_patient_payload()
-        start   = time.time()
+        start   = time.perf_counter()
 
         try:
             response = httpx.post(
@@ -150,7 +164,7 @@ class FhirPerformanceChecker:
                 timeout=5.0,
                 follow_redirects=True,
             )
-            duration_ms = (time.time() - start) * 1000
+            duration_ms = (time.perf_counter() - start) * 1000
             result = PerformanceResult(
                 operation="POST /Patient",
                 duration_ms=duration_ms,
@@ -158,14 +172,15 @@ class FhirPerformanceChecker:
                 passed_sla=duration_ms <= self.sla.create_ms,
                 sla_limit_ms=self.sla.create_ms,
             )
-        except Exception as e:
-            duration_ms = (time.time() - start) * 1000
+        except httpx.TransportError as e:  # network only; bugs in this harness still raise
+            duration_ms = (time.perf_counter() - start) * 1000
             result = PerformanceResult(
                 operation="POST /Patient",
                 duration_ms=duration_ms,
-                status_code=0,
+                status_code=None,
                 passed_sla=False,
                 sla_limit_ms=self.sla.create_ms,
+                error=f"{type(e).__name__}: {e}",
             )
 
         self._results.append(result)
@@ -175,7 +190,7 @@ class FhirPerformanceChecker:
         """Measure GET /Patient/{id} response time against SLA."""
         import httpx
 
-        start = time.time()
+        start = time.perf_counter()
         try:
             response = httpx.get(
                 f"{self.base_url}/Patient/{patient_id}",
@@ -183,7 +198,7 @@ class FhirPerformanceChecker:
                 timeout=5.0,
                 follow_redirects=True,
             )
-            duration_ms = (time.time() - start) * 1000
+            duration_ms = (time.perf_counter() - start) * 1000
             result = PerformanceResult(
                 operation="GET /Patient/{id}",
                 duration_ms=duration_ms,
@@ -191,14 +206,15 @@ class FhirPerformanceChecker:
                 passed_sla=duration_ms <= self.sla.read_ms,
                 sla_limit_ms=self.sla.read_ms,
             )
-        except Exception as e:
-            duration_ms = (time.time() - start) * 1000
+        except httpx.TransportError as e:  # network only; bugs in this harness still raise
+            duration_ms = (time.perf_counter() - start) * 1000
             result = PerformanceResult(
                 operation="GET /Patient/{id}",
                 duration_ms=duration_ms,
-                status_code=0,
+                status_code=None,
                 passed_sla=False,
                 sla_limit_ms=self.sla.read_ms,
+                error=f"{type(e).__name__}: {e}",
             )
 
         self._results.append(result)
@@ -211,6 +227,7 @@ class FhirPerformanceChecker:
 
         passed = sum(1 for r in self._results if r.passed_sla)
         total  = len(self._results)
+        no_response = sum(1 for r in self._results if not r.got_response)
         durations = [r.duration_ms for r in self._results]
         avg_ms = sum(durations) / len(durations)
 
@@ -218,6 +235,7 @@ class FhirPerformanceChecker:
             f"Performance Summary",
             f"  Total measurements : {total}",
             f"  Passed SLA         : {passed}/{total}",
+            f"  No response        : {no_response}/{total}",
             f"  Average duration   : {avg_ms:.0f}ms",
             f"  Max duration       : {max(durations):.0f}ms",
             f"  Min duration       : {min(durations):.0f}ms",

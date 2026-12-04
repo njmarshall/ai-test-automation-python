@@ -1,4 +1,18 @@
 ## 2026-12-03
+- fix(performance): the FHIR performance harness no longer hides network failures as HTTP status 0
+  - Found December 2 by the Triage Agent: with the network blocked, test_performance_baseline failed with
+    "assert 0 == 201", which reads like an API bug. FhirPerformanceChecker caught every Exception, recorded
+    status_code=0 and discarded the error
+  - Fix: catch only httpx.TransportError (connection refused, proxy, DNS, timeout) so bugs in the harness still
+    raise; record status_code=None plus the real error; new got_response property; summary() shows
+    "NO RESPONSE (cause)" and counts no-response measurements; timing uses the monotonic time.perf_counter()
+  - test_performance_baseline.py asserts got_response first. Offline, the failure now reads:
+    "No HTTP response from POST /Patient: ProxyError: 403 host is not on the allow list"
+  - The Triage Agent now classifies it by its real cause (proxy_or_network); the status-0 rule stays as a fallback
+  - new: tests/unit/test_fhir_performance_checker.py (8 tests, localhost only: a real refused connection, a local
+    FHIR stub, a simulated harness bug). Against the previous harness, 7 of 8 fail
+  - Not fixed yet: test_read_patient_within_sla creates two patients on the public sandbox where one is enough
+  - pytest -m unit (plain pytest): 440 tests (439 passed, 1 skipped). Coverage gate passed
 - fix(triage): an invalid or revoked API key is a config problem, never "known flaky"
   - Found from the December 2 CI failure: anthropic.AuthenticationError 401 "invalid x-api-key" in the deepeval job.
     That test is in the flaky registry, so the Triage Agent labelled it known_flaky and hid an invalid secret
