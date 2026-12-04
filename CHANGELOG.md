@@ -1,4 +1,9 @@
 ## 2026-12-03
+- fix(performance): test_read_patient_within_sla creates one patient on the public sandbox, not two
+  - It measured a create, then made a second raw httpx.post just to get an id to read. Every run left an extra record
+    on the shared public HAPI server and doubled its exposure to network failures
+  - measure_create_patient now returns resource_id (from a 2xx JSON body, never raises); the read test uses it
+  - 2 new unit tests (local FHIR stub and a refused connection)
 - fix(performance): the FHIR performance harness no longer hides network failures as HTTP status 0
   - Found December 2 by the Triage Agent: with the network blocked, test_performance_baseline failed with
     "assert 0 == 201", which reads like an API bug. FhirPerformanceChecker caught every Exception, recorded
@@ -11,7 +16,6 @@
   - The Triage Agent now classifies it by its real cause (proxy_or_network); the status-0 rule stays as a fallback
   - new: tests/unit/test_fhir_performance_checker.py (8 tests, localhost only: a real refused connection, a local
     FHIR stub, a simulated harness bug). Against the previous harness, 7 of 8 fail
-  - Not fixed yet: test_read_patient_within_sla creates two patients on the public sandbox where one is enough
   - pytest -m unit (plain pytest): 440 tests (439 passed, 1 skipped). Coverage gate passed
 - fix(triage): an invalid or revoked API key is a config problem, never "known flaky"
   - Found from the December 2 CI failure: anthropic.AuthenticationError 401 "invalid x-api-key" in the deepeval job.

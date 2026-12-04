@@ -8,8 +8,6 @@ that make HTTP calls during collection.
 
 from __future__ import annotations
 
-import random
-
 import pytest
 
 from shared.performance.fhir_load_test import FhirPerformanceChecker, FhirSLA
@@ -43,20 +41,9 @@ class TestFhirPerformanceBaseline:
         assert create_result.got_response, f"No HTTP response from POST /Patient: {create_result.error}"
         assert create_result.status_code == 201
 
-        import httpx
-        response = httpx.post(
-            "https://hapi.fhir.org/baseR4/Patient",
-            json={
-                "resourceType": "Patient",
-                "name": [{"use": "official", "family": f"ReadPerfTest{random.randint(1000, 9999)}"}],
-                "gender": "unknown",
-            },
-            headers={"Content-Type": "application/fhir+json"},
-            timeout=5.0,
-            follow_redirects=True,
-        )
-        assert response.status_code == 201
-        patient_id = response.json().get("id")
+        # Read the patient just created; one create per run, not two.
+        patient_id = create_result.resource_id
+        assert patient_id, "POST /Patient returned 201 without a resource id"
 
         checker = FhirPerformanceChecker(sla=FhirSLA(read_ms=2000))
         result  = checker.measure_read_patient(patient_id)

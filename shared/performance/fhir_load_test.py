@@ -99,6 +99,7 @@ class PerformanceResult:
     passed_sla:  bool
     sla_limit_ms: int
     error:       Optional[str] = None
+    resource_id: Optional[str] = None   # id of a created resource, so callers need not create a second one
 
     @property
     def got_response(self) -> bool:
@@ -112,6 +113,17 @@ class PerformanceResult:
             f"{self.duration_ms:.0f}ms / {self.sla_limit_ms}ms SLA | "
             f"{outcome}"
         )
+
+
+def _resource_id(response) -> Optional[str]:
+    """The created resource's id from a 2xx JSON body, or None. Never raises."""
+    if not 200 <= response.status_code < 300:
+        return None
+    try:
+        body = response.json()
+    except ValueError:
+        return None
+    return body.get("id") if isinstance(body, dict) else None
 
 
 # ------------------------------------------------------------------ #
@@ -171,6 +183,7 @@ class FhirPerformanceChecker:
                 status_code=response.status_code,
                 passed_sla=duration_ms <= self.sla.create_ms,
                 sla_limit_ms=self.sla.create_ms,
+                resource_id=_resource_id(response),
             )
         except httpx.TransportError as e:  # network only; bugs in this harness still raise
             duration_ms = (time.perf_counter() - start) * 1000

@@ -103,3 +103,13 @@ def test_triage_now_sees_the_real_cause_without_the_status_zero_rule():
 def test_result_defaults_are_backward_compatible():
     r = PerformanceResult("GET /x", 10.0, 200, True, 2000)
     assert r.error is None and r.got_response
+
+
+def test_create_returns_the_new_resource_id_so_read_needs_no_second_create():
+    with run_sandbox(_fhir_app()) as url:
+        result = FhirPerformanceChecker(base_url=url).measure_create_patient()
+    assert result.resource_id == "p1"
+
+
+def test_no_resource_id_without_a_response():
+    assert FhirPerformanceChecker(base_url=_dead_url()).measure_create_patient().resource_id is None
