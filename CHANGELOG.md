@@ -1,3 +1,10 @@
+## 2026-12-04
+- test(fintech): property-based tests for the loan payment math (tests/unit/test_loan_math_properties.py)
+  - 4 rules, 300 random loans each (principal $100 to $1,000,000, rate 0.01% to 36%, term 1 to 480 months):
+    payments cover the principal within rounding; a higher rate never lowers the payment; a longer term never
+    raises it; a zero-rate loan charges no interest. All pass: no defect found
+  - pytest -m unit gains 4 tests
+
 ## 2026-12-03
 - fix(performance): test_read_patient_within_sla creates one patient on the public sandbox, not two
   - It measured a create, then made a second raw httpx.post just to get an id to read. Every run left an extra record
