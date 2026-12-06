@@ -1,3 +1,22 @@
+## 2026-12-05
+- feat(observability): LLM cost telemetry per run, per test and per model (12-month plan Phase B)
+  - Found: the DeepEval judge (ClaudeJudge), the largest LLM spender in CI, was not measured at all; AiObserver priced
+    every call with one hard-coded rate whatever the model; costs lived in memory only and named no test
+  - new: shared/observability/llm_cost.py. Exact Decimal prices per million tokens per exact model id; a run-wide
+    ledger tagging each call with its test and model; a JSON report with totals, a per-test breakdown (most expensive
+    first) and every call. A model with no price is reported as unpriced, never priced at a guessed rate
+  - AiObserver.record_tokens takes the model (defaults to the pinned generator) and feeds the ledger;
+    ClaudeJudge.generate now records its token usage too
+  - new: root conftest.py tags calls with the running test and writes the report when LLM_COST_REPORT is set.
+    Opt-in on purpose: unit tests feed made-up token counts, and a report of fake spending would hide real drift
+    (the first draft wrote a "$0.10 across 29 calls" report on every unit run)
+  - ci.yml deepeval job: sets LLM_COST_REPORT, writes a cost table to the GitHub run page, uploads the JSON
+  - test_model_pinning: the price table is the one other file allowed to name models; new guard that every pinned
+    model has a price, so changing the model without its price fails the build
+  - new: tests/unit/test_llm_cost.py (8 tests, including the judge now being measured)
+  - Coverage: evaluation 50.9% to 59.0%, overall 87.1%. Floors raised: evaluation 50 to 55, overall 86 to 87
+  - pytest -m unit (plain pytest): 455 tests (454 passed, 1 skipped)
+
 ## 2026-12-04
 - test(fintech): property-based tests for the loan payment math (tests/unit/test_loan_math_properties.py)
   - 4 rules, 300 random loans each (principal $100 to $1,000,000, rate 0.01% to 36%, term 1 to 480 months):

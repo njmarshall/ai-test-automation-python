@@ -446,6 +446,7 @@ jobs:
       - name: Run DeepEval tests
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LLM_COST_REPORT: reports/llm-cost-report.json   # real model calls: record what they cost
         run: |
           pytest projects/healthcare_fhir/api/ai/test_deepeval_fhir.py \
             --junitxml=reports/deepeval-tests.xml \
@@ -453,7 +454,26 @@ jobs:
             --tb=short \
             --no-header
 
-      - name: Upload JUnit report
+      - name: LLM cost summary
+        if: always()
+        run: |
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          p = pathlib.Path("reports/llm-cost-report.json")
+          if not p.exists():
+              print("## LLM cost\n\nNo LLM calls were recorded in this run.")
+          else:
+              r = json.loads(p.read_text())
+              print("## LLM cost\n")
+              print(f"{r['total_calls']} calls, {r['total_input_tokens']} input and {r['total_output_tokens']} output tokens, ${r['total_cost_usd']}\n")
+              if r["unpriced_models"]:
+                  print(f"Unpriced models (add to shared/observability/llm_cost.py): {', '.join(r['unpriced_models'])}\n")
+              print("| Test | Calls | Tokens in | Tokens out | Cost |\n|---|---|---|---|---|")
+              for test, t in r["by_test"].items():
+                  print(f"| `{test}` | {t['calls']} | {t['input_tokens']} | {t['output_tokens']} | ${t['cost_usd']} |")
+          EOF
+
+      - name: Upload JUnit and LLM cost reports
         if: always()
         uses: actions/upload-artifact@v4.6.0
         with:

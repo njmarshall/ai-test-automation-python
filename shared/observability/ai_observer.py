@@ -45,12 +45,10 @@ from datetime import datetime, timezone
 from typing import Generator, List, Optional
 
 
-# ------------------------------------------------------------------ #
-#  Pricing constants (Claude claude-sonnet-4-6 as of 2026)              #
-# ------------------------------------------------------------------ #
-
-INPUT_COST_PER_1K_TOKENS  = 0.003   # $0.003 per 1K input tokens
-OUTPUT_COST_PER_1K_TOKENS = 0.015   # $0.015 per 1K output tokens
+# Pricing lives in shared/observability/llm_cost.py, per exact model id.
+# Every observed call is also added to the run-wide cost ledger.
+from shared.config.models import GENERATOR_MODEL
+from shared.observability.llm_cost import LEDGER
 
 
 # ------------------------------------------------------------------ #
@@ -65,7 +63,8 @@ class ObservationRecord:
     duration_ms:    float         = 0.0
     input_tokens:   int           = 0
     output_tokens:  int           = 0
-    cost_usd:       float         = 0.0
+    cost_usd:       float         = 0.0   # 0.0 also when the model is unpriced; see `model`
+    model:          Optional[str] = None
     quality_score:  Optional[float] = None
     error:          Optional[str] = None
     metadata:       dict          = field(default_factory=dict)
@@ -89,6 +88,7 @@ class ObservationRecord:
             "output_tokens": self.output_tokens,
             "total_tokens":  self.total_tokens,
             "cost_usd":      round(self.cost_usd, 6),
+            "model":         self.model,
             "quality_score": self.quality_score,
             "passed_quality": self.passed_quality,
             "error":         self.error,
@@ -111,14 +111,15 @@ class ObservationContext:
         self,
         input_tokens:  int,
         output_tokens: int,
+        model:         Optional[str] = None,
     ) -> None:
-        """Record token usage from the API response."""
+        """Record token usage from the API response, priced for its model."""
+        model = model or GENERATOR_MODEL
         self._record.input_tokens  = input_tokens
         self._record.output_tokens = output_tokens
-        self._record.cost_usd      = (
-            (input_tokens  / 1000) * INPUT_COST_PER_1K_TOKENS +
-            (output_tokens / 1000) * OUTPUT_COST_PER_1K_TOKENS
-        )
+        self._record.model         = model
+        cost = LEDGER.record(self._record.call_name, model, input_tokens, output_tokens)
+        self._record.cost_usd      = float(cost) if cost is not None else 0.0
 
     def record_quality(self, score: float) -> None:
         """Record a quality score from DeepEval evaluation."""

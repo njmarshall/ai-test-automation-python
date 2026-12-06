@@ -20,11 +20,13 @@ pytestmark = pytest.mark.unit
 
 _SHARED = Path("shared")
 _SOURCE_OF_TRUTH = _SHARED / "config" / "models.py"
+# The price table must name models; it is the one other file allowed to.
+_PRICE_TABLE = _SHARED / "observability" / "llm_cost.py"
 _MODEL_LITERAL = re.compile(r"""["']claude-[a-z0-9][a-z0-9.\-]*["']""")
 
 
 def _python_files():
-    return sorted(p for p in _SHARED.rglob("*.py") if p != _SOURCE_OF_TRUTH)
+    return sorted(p for p in _SHARED.rglob("*.py") if p not in (_SOURCE_OF_TRUTH, _PRICE_TABLE))
 
 
 @pytest.mark.parametrize("path", _python_files(), ids=lambda p: str(p))
@@ -68,3 +70,12 @@ def test_pinned_defaults_are_exact_model_ids() -> None:
     for value in (models._PINNED_GENERATOR, models._PINNED_JUDGE):
         assert value.startswith("claude-")
         assert "latest" not in value, "pin an exact model id, never an alias"
+
+
+def test_every_pinned_model_has_a_price():
+    # Changing the pinned model without adding its price would make every cost "unpriced".
+    import shared.config.models as models
+    from shared.observability.llm_cost import PRICES
+
+    for model in (models._PINNED_GENERATOR, models._PINNED_JUDGE):
+        assert model in PRICES, f"{model} is pinned but has no price in shared/observability/llm_cost.py"

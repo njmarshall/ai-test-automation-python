@@ -39,6 +39,7 @@ from deepeval.test_case import LLMTestCase, SingleTurnParams
 from anthropic import Anthropic
 
 from shared.config.models import JUDGE_MODEL
+from shared.observability.llm_cost import LEDGER
 
 
 # ------------------------------------------------------------------ #
@@ -82,6 +83,11 @@ class ClaudeJudge(DeepEvalBaseLLM):
             max_tokens=1024,
             messages=[{"role": "user", "content": prompt}]
         )
+        # The judge is the largest LLM spender in CI; before December 5, 2026
+        # its calls were not measured at all.
+        usage = getattr(response, "usage", None)
+        if usage is not None:
+            LEDGER.record("claude_judge", JUDGE_MODEL, usage.input_tokens, usage.output_tokens)
         return response.content[0].text
 
     async def a_generate(self, prompt: str) -> str:
