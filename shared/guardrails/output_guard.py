@@ -106,7 +106,9 @@ class OutputGuard:
         (r"password\s*=\s*['\"][^'\"]+['\"]", "hardcoded password"),
         (r"api_key\s*=\s*['\"][^'\"]+['\"]", "hardcoded API key"),
         (r"secret\s*=\s*['\"][^'\"]+['\"]", "hardcoded secret"),
-        (r"\b\d{3}-\d{2}-\d{4}\b", "SSN pattern"),
+        # Digit lookarounds, not \b: \b needs a word/non-word change, so
+        # "ssn123-45-6789" or "123-45-6789x" slipped past (same flaw InputGuard had).
+        (r"(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)", "SSN pattern"),
         (r"sk-ant-api", "exposed Anthropic API key"),
     ]
 
