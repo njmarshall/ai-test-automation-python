@@ -31,7 +31,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from typing import List, Optional
+from typing import List
 
 from deepeval.metrics import GEval
 from deepeval.models import DeepEvalBaseLLM

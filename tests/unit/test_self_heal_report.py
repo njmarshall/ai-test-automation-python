@@ -16,7 +16,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from shared.jira.jira_notifier import JiraTicketResult
-from shared.reporting.self_heal_report import BuiltReport, HealingEntry, SelfHealReport
+from shared.reporting.self_heal_report import HealingEntry, SelfHealReport
 
 
 # ------------------------------------------------------------------ #

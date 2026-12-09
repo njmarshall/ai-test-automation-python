@@ -329,7 +329,6 @@ Return ONLY the JSON array, no markdown, no explanation."""
         """Execute a single exploratory scenario and record findings."""
         try:
             import httpx
-            import json
 
             method  = scenario.get("method", "GET").upper()
             path    = scenario.get("path", f"/{resource}")

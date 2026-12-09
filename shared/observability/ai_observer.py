@@ -256,7 +256,7 @@ class AiObserver:
             return "No AI calls observed yet."
 
         lines = [
-            f"AI Observer Summary",
+            "AI Observer Summary",
             f"  Total calls    : {self.total_calls}",
             f"  Total tokens   : {self.total_tokens:,}",
             f"  Total cost     : ${self.total_cost_usd:.4f}",

@@ -21,7 +21,6 @@ over in-memory lists — no network, no external deps.
 """
 from __future__ import annotations
 
-import time
 from unittest.mock import patch
 
 import pytest

@@ -54,7 +54,7 @@ Usage
 from __future__ import annotations
 
 import time
-from typing import Any, Callable, Optional
+from typing import Any, Callable
 
 
 # ------------------------------------------------------------------ #
@@ -63,12 +63,10 @@ from typing import Any, Callable, Optional
 
 class PollingTimeoutError(Exception):
     """Raised when polling exceeds the configured timeout or retries."""
-    pass
 
 
 class PollingConditionError(Exception):
     """Raised when the polling condition is never satisfied."""
-    pass
 
 
 # ------------------------------------------------------------------ #

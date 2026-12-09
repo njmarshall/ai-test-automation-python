@@ -1,3 +1,9 @@
+## 2026-12-08
+- chore(lint): shared/ and tests/unit/ are now pyflakes-clean (13 warnings fixed: unused imports, two f-strings with
+  no placeholders, two redundant `pass` after docstrings). Also removed the 3 warnings in shared/performance (db26411).
+  No behavior change: pytest -m unit 455 tests (454 passed, 1 skipped), coverage gate passed. About 40 warnings remain
+  in projects/ and tests/integration/, mostly unused imports in AI-generated tests and UI page objects
+
 ## 2026-12-05
 - feat(observability): LLM cost telemetry per run, per test and per model (12-month plan Phase B)
   - Found: the DeepEval judge (ClaudeJudge), the largest LLM spender in CI, was not measured at all; AiObserver priced

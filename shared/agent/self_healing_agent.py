@@ -207,7 +207,7 @@ class SelfHealingAgent:
         safe_prompt = self._input_guard.scrub_prompt(raw_prompt)
         phi_found   = not self._input_guard.is_safe(raw_prompt)
         if phi_found:
-            print(f"InputGuard: PHI detected and scrubbed from fix prompt.")
+            print("InputGuard: PHI detected and scrubbed from fix prompt.")
 
         # Step 4 — Generate fix via Claude
         generated_fix = self._generate_fix(safe_prompt)
