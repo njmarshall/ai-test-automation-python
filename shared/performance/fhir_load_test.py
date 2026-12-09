@@ -52,10 +52,9 @@ SLA Thresholds (FHIR R4 HAPI sandbox)
 
 from __future__ import annotations
 
-import json
 import random
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import List, Optional
 
 
@@ -245,7 +244,7 @@ class FhirPerformanceChecker:
         avg_ms = sum(durations) / len(durations)
 
         lines = [
-            f"Performance Summary",
+            "Performance Summary",
             f"  Total measurements : {total}",
             f"  Passed SLA         : {passed}/{total}",
             f"  No response        : {no_response}/{total}",
