@@ -1,4 +1,12 @@
 ## 2026-12-08
+- test(agent): mutation testing of the healing policy found 3 test gaps; all now closed
+  - Planted 15 small bugs in shared/agent/healing_policy.py, one at a time. The 29 tests (94% line coverage) killed
+    12. Survivors: keyword arguments were never compared (value=True to value=False slipped through), status_in was
+    not watched (status_in(200, 201) loosened to include 422 went unnoticed), and nothing checked that only
+    pytest.raises (not any object's .raises()) counts as an expectation
+  - 3 tests added to tests/unit/test_healing_policy.py; mutation score now 15 of 15
+  - new: scripts/mutation_smoke.py reruns all 15 mutants in a temporary copy of the committed code (exit 1 if any
+    survive). Full mutmut across shared/ remains planned for Phase D
 - chore(lint): shared/ and tests/unit/ are now pyflakes-clean (13 warnings fixed: unused imports, two f-strings with
   no placeholders, two redundant `pass` after docstrings). Also removed the 3 warnings in shared/performance (db26411).
   No behavior change: pytest -m unit 455 tests (454 passed, 1 skipped), coverage gate passed. About 40 warnings remain

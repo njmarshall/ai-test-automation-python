@@ -153,3 +153,29 @@ def test_agent_passes_fix_that_keeps_every_expectation(tmp_path):
     result = agent.heal(path, "httpx.ReadTimeout: timed out", "POST /Patient")
     assert result.status == "PASS"
     agent._jira.notify.assert_called_once()   # every heal still needs a human to close it
+
+
+# ── gaps found by mutation testing (December 8, 2026) ─────────────────────
+# Three planted bugs in healing_policy.py survived the suite above. Each test
+# below kills one of them.
+
+def test_must_refuse_changed_keyword_argument():
+    # Mutant "keyword arguments ignored" survived: value=True -> value=False slipped through.
+    original = 'def test_x(v):\n    v.field_equals(field="active", value=True)\n'
+    fix = 'def test_x(v):\n    v.field_equals(field="active", value=False)\n'
+    assert not check_fix(original, fix).allowed
+
+
+def test_must_refuse_loosened_status_in():
+    # Mutant "status_in dropped from validator list" survived.
+    original = "def test_x(v):\n    v.status_in(200, 201)\n"
+    fix = "def test_x(v):\n    v.status_in(200, 201, 422)\n"
+    assert not check_fix(original, fix).allowed
+
+
+def test_must_allow_changing_raises_on_a_non_pytest_object():
+    # Mutant "pytest.raises check accepts any receiver" survived. Only pytest.raises
+    # is an expectation; a helper's own .raises() is ordinary setup a heal may change.
+    original = "def test_x(stub):\n    stub.raises(TimeoutError)\n    assert stub.ok\n"
+    fix = "def test_x(stub):\n    stub.raises(ConnectionError)\n    assert stub.ok\n"
+    assert check_fix(original, fix).allowed
