@@ -19,7 +19,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from projects.fintech.api.tests.test_loan_scenarios_excel import _monthly_payment, _total_interest
+from projects.fintech.api.models.loan_math import _monthly_payment, _total_interest
 
 pytestmark = pytest.mark.unit
 SETTINGS = settings(max_examples=300, deadline=None)

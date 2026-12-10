@@ -30,51 +30,28 @@ Design
 
 from __future__ import annotations
 
-from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import pytest
 
-from shared.dataprovider.excel_data_provider import ExcelDataProvider
+from shared.guardrails.data_guard import DataGuard
+from shared.guardrails.sheet_schemas import LOAN_SCHEMA
 
 # Resolve fixture path relative to the repo root (cwd when pytest runs)
 _FIXTURE = Path("projects/fintech/api/data/loan_scenarios.xlsx")
 
 # Load once at collection time — parametrize needs the list at import
-_SCENARIOS = ExcelDataProvider.load(_FIXTURE)
+# DataGuard validates every row first: a bad sheet fails here, naming the row,
+# before any test runs (shared/guardrails/data_guard.py).
+_SCENARIOS = DataGuard(LOAN_SCHEMA).load(_FIXTURE)
 
 
-CENT = Decimal("0.01")
-
-
-def _money(value) -> Decimal:
-    """Convert a sheet cell to Decimal via str() so float noise never enters."""
-    return Decimal(str(value))
-
-
-def _monthly_payment(principal: Decimal, annual_rate_pct: Decimal, term_months: int) -> Decimal:
-    """
-    Standard amortisation formula, computed in Decimal and quantized to
-    the cent with ROUND_HALF_UP (banker's rounding is NOT used for
-    customer-facing payments).
-
-        M = P * r * (1+r)^n / ((1+r)^n - 1)
-
-    For zero-interest loans the formula collapses to P / n.
-    """
-    if annual_rate_pct == 0:
-        return (principal / term_months).quantize(CENT, rounding=ROUND_HALF_UP)
-    r = annual_rate_pct / Decimal(100) / Decimal(12)
-    n = term_months
-    growth = (1 + r) ** n
-    m = principal * r * growth / (growth - 1)
-    return m.quantize(CENT, rounding=ROUND_HALF_UP)
-
-
-def _total_interest(monthly: Decimal, term_months: int, principal: Decimal, annual_rate_pct: Decimal) -> Decimal:
-    if annual_rate_pct == 0:
-        return Decimal("0.00")
-    return (monthly * term_months - principal).quantize(CENT, rounding=ROUND_HALF_UP)
+from projects.fintech.api.models.loan_math import (  # noqa: E402  (formula has one home)
+    CENT,
+    _monthly_payment,
+    _money,
+    _total_interest,
+)
 
 
 @pytest.mark.fintech

@@ -1,3 +1,23 @@
+## 2026-12-09
+- feat(guardrails): DataGuard validates analyst-owned Excel sheets before any test runs (12-month plan Phase C, started early)
+  - new: shared/guardrails/data_guard.py. Checks required and unexpected columns (with a "did you mean" hint for header
+    typos), cell type, range, allowed values and format, cross-field row rules, duplicate ids, and personal data shapes
+    via InputGuard (the error names the kind of data, never the value). Reports Excel row numbers and the fix; raises
+    one DataGuardError listing every problem, so a bad sheet fails at collection
+  - new: shared/guardrails/sheet_schemas.py. LOAN_SCHEMA (amount, term and rate ranges; expected payment and total
+    interest must equal the Decimal amortisation formula) and PRIOR_AUTH_SCHEMA (CPT and ICD-10 formats, decision enum,
+    DENIED needs a reason, APPROVED must not have one); both check provenance dates
+  - Both Excel-driven test files now load through DataGuard. The committed sheets pass
+  - Replaying the November 11 loan sheet: DataGuard flags each wrong value by row with the value to use. Correction to
+    the November record and the Article 18 draft: with exact cent matching, 6 of 7 payments were wrong, not 5;
+    LOAN-003 was 2 cents off and the old two-cent tolerance hid it
+  - Found while testing: with a column missing, row rules crashed with KeyError on every row; they now run only when
+    the sheet's structure is valid
+  - refactor: amortisation moved from test_loan_scenarios_excel.py to projects/fintech/api/models/loan_math.py, one home
+    for the formula used by the tests, the property tests and DataGuard
+  - new: tests/unit/test_data_guard.py (32 tests). data_guard.py 96.7%, sheet_schemas.py 100%
+  - Coverage: overall 88.2%. Floor raised 87 to 88. pytest -m unit: 493 tests (492 passed, 1 skipped)
+
 ## 2026-12-08
 - test(agent): mutation testing of the healing policy found 3 test gaps; all now closed
   - Planted 15 small bugs in shared/agent/healing_policy.py, one at a time. The 29 tests (94% line coverage) killed

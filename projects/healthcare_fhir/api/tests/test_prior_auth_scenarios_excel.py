@@ -38,10 +38,13 @@ from typing import Optional
 
 import pytest
 
-from shared.dataprovider.excel_data_provider import ExcelDataProvider
+from shared.guardrails.data_guard import DataGuard
+from shared.guardrails.sheet_schemas import PRIOR_AUTH_SCHEMA
 
 _FIXTURE = Path("projects/healthcare_fhir/api/data/prior_auth_scenarios.xlsx")
-_SCENARIOS = ExcelDataProvider.load(_FIXTURE)
+# DataGuard validates every row first: a bad sheet fails here, naming the row,
+# before any test runs (shared/guardrails/data_guard.py).
+_SCENARIOS = DataGuard(PRIOR_AUTH_SCHEMA).load(_FIXTURE)
 
 
 # ---------------------------------------------------------------------------
