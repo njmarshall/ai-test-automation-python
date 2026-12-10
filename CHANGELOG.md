@@ -1,4 +1,19 @@
 ## 2026-12-09
+- feat(dataprovider): analysts select scenarios from the sheet with enabled, tier and risk columns (Phase C)
+  - Both sheets gain enabled (yes/no), tier (smoke, regression, full) and risk (high, medium, low). Initial values set
+    by the framework owner: all enabled; LOAN-001, LOAN-006, AUTH-001, AUTH-002 in smoke; high risk on the max
+    principal, zero-rate, subprime, denied MRI, urgent cardiac and experimental-procedure rows. Edit in Excel to change
+  - new: shared/dataprovider/scenario_selection.py as_params(): a disabled row is skipped with its owner named; tier
+    smoke and regression become pytest marks; risk high becomes @high_risk. Both Excel test files use it. On the real
+    sheets: pytest -m smoke runs 11 tests, pytest -m high_risk runs 17
+  - DataGuard: new bool cell kind (Excel True/False or yes/no) and the three columns in both schemas
+  - TestDataAgent proposes rows with enabled=no, tier=full and risk blank: risk is the analyst's judgment, left blank
+    like any expected result
+  - Found while testing: a pasted proposal with blank risk was reported only as "risk is empty", because a cell error
+    skipped the row rules. The human_approved rule now always runs, so "not yet approved" is never hidden
+  - pytest.ini: regression and high_risk markers. Root conftest enables pytester for an end-to-end marker test
+  - new: tests/unit/test_scenario_selection.py (6 tests) plus DataGuard selection tests
+  - pytest -m unit: 520 tests (519 passed, 1 skipped). Coverage 89.1%
 - feat(agent): TestDataAgent proposes scenario rows; a human approves (12-month plan Phase C)
   - new: shared/agent/test_data_agent.py. Proposes rows the approved sheet does not cover, gives them new ids, marks them
     origin "Proposed by TestDataAgent" and owner UNASSIGNED, runs DataGuard on every proposal, and writes a NEW workbook

@@ -34,6 +34,7 @@ from pathlib import Path
 
 import pytest
 
+from shared.dataprovider.scenario_selection import as_params
 from shared.guardrails.data_guard import DataGuard
 from shared.guardrails.sheet_schemas import LOAN_SCHEMA
 
@@ -67,8 +68,7 @@ class TestLoanScenariosFromExcel:
 
     @pytest.mark.parametrize(
         "scenario",
-        _SCENARIOS,
-        ids=[s["scenario_id"] for s in _SCENARIOS],
+        as_params(_SCENARIOS),  # honours the sheet's enabled, tier and risk columns
     )
     def test_monthly_payment_matches_expected(self, scenario: dict) -> None:
         """
@@ -92,8 +92,7 @@ class TestLoanScenariosFromExcel:
 
     @pytest.mark.parametrize(
         "scenario",
-        _SCENARIOS,
-        ids=[s["scenario_id"] for s in _SCENARIOS],
+        as_params(_SCENARIOS),  # honours the sheet's enabled, tier and risk columns
     )
     def test_total_interest_matches_expected(self, scenario: dict) -> None:
         """
@@ -120,8 +119,7 @@ class TestLoanScenariosFromExcel:
 
     @pytest.mark.parametrize(
         "scenario",
-        _SCENARIOS,
-        ids=[s["scenario_id"] for s in _SCENARIOS],
+        as_params(_SCENARIOS),  # honours the sheet's enabled, tier and risk columns
     )
     def test_scenario_has_required_columns(self, scenario: dict) -> None:
         """

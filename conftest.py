@@ -12,6 +12,10 @@ import os
 
 from shared.observability.llm_cost import LEDGER
 
+# pytester runs small throwaway pytest sessions inside a test
+# (tests/unit/test_scenario_selection.py checks -m smoke end to end).
+pytest_plugins = ["pytester"]
+
 
 def pytest_runtest_setup(item):
     LEDGER.current_test = item.nodeid

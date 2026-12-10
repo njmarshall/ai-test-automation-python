@@ -16,6 +16,7 @@ from typing import Any, Dict, Optional
 from projects.fintech.api.models.loan_math import CENT, _monthly_payment, _total_interest
 from shared.guardrails.data_guard import (
     PROVENANCE,
+    SELECTION,
     Column,
     SheetSchema,
     _blank,
@@ -63,6 +64,7 @@ LOAN_SCHEMA = SheetSchema(
         Column("expected_monthly_payment", "decimal", minimum=Decimal("0.01"), hint="dollars and cents"),
         Column("expected_total_interest", "decimal", minimum=Decimal(0), hint="dollars and cents"),
         Column("notes", required=False),
+        *SELECTION,
         *PROVENANCE,
     ),
     row_rules=(payment_matches_formula, interest_matches_formula, reviewed_after_created, human_approved),
@@ -95,6 +97,7 @@ PRIOR_AUTH_SCHEMA = SheetSchema(
         Column("expected_decision", "enum", choices=("APPROVED", "DENIED", "PENDING")),
         Column("expected_denial_reason", required=False),
         Column("notes", required=False),
+        *SELECTION,
         *PROVENANCE,
     ),
     row_rules=(denial_reason_matches_decision, reviewed_after_created, human_approved),

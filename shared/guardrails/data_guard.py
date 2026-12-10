@@ -57,7 +57,7 @@ RowRule = Callable[[Dict[str, Any]], Optional[str]]
 @dataclass(frozen=True)
 class Column:
     name: str
-    kind: str = "str"                 # str | int | decimal | date | enum
+    kind: str = "str"                 # str | int | decimal | date | enum | bool
     required: bool = True
     minimum: Optional[Decimal] = None
     maximum: Optional[Decimal] = None
@@ -150,11 +150,14 @@ class DataGuard:
             cell_errors = any(i.row == excel_row for i in issues)
             # Cross-field rules run only on rows whose cells are valid, and only when every
             # required column exists; otherwise one missing column becomes a crash per row.
-            if not cell_errors and not missing:
-                for rule in self.schema.row_rules:
-                    msg = rule(row)
-                    if msg:
-                        issues.append(Issue(excel_row, sid, None, msg))
+            for rule in self.schema.row_rules:
+                # Rules marked always_run (they read only safe .get() fields) run even on
+                # rows with cell errors, so the most useful message is never hidden.
+                if (cell_errors or missing) and not getattr(rule, "always_run", False):
+                    continue
+                msg = rule(row)
+                if msg:
+                    issues.append(Issue(excel_row, sid, None, msg))
         if raise_on_error and issues:
             raise DataGuardError(source or self.schema.name, issues)
         return issues
@@ -192,6 +195,10 @@ class DataGuard:
             if col.maximum is not None and number > col.maximum:
                 return f"{value} is above the maximum {col.maximum}.{hint}"
             return None
+        if col.kind == "bool":
+            if parse_bool(value) is None:
+                return f"'{value}' is not yes or no.{hint}"
+            return None
         if col.kind == "date":
             if isinstance(value, (date, datetime)):
                 return None
@@ -206,6 +213,18 @@ class DataGuard:
         if col.pattern and not re.fullmatch(col.pattern, text):
             return f"'{text}' has the wrong format.{hint}"
         return None
+
+
+_TRUE = {"true", "yes", "y", "1"}
+_FALSE = {"false", "no", "n", "0"}
+
+
+def parse_bool(value: Any) -> Optional[bool]:
+    """Excel gives True/False; analysts also type yes/no. Anything else is None."""
+    if isinstance(value, bool):
+        return value
+    text = str(value).strip().lower()
+    return True if text in _TRUE else False if text in _FALSE else None
 
 
 def as_date(value: Any) -> date:
@@ -232,6 +251,16 @@ def human_approved(row: Dict[str, Any]) -> Optional[str]:
         return ("row was proposed by TestDataAgent and not yet approved: a human must review it, "
                 "set owner to their name and replace origin before it joins the approved sheet")
     return None
+
+
+# Analyst controls: switch a scenario off, choose its run tier, rate its risk.
+SELECTION = (
+    Column("enabled", "bool", hint="yes or no"),
+    Column("tier", "enum", choices=("smoke", "regression", "full")),
+    Column("risk", "enum", choices=("high", "medium", "low")),
+)
+
+human_approved.always_run = True  # type: ignore[attr-defined]
 
 
 PROVENANCE = (

@@ -168,7 +168,10 @@ class TestDataAgent:
             full.update(row)
             full.update(scenario_id=sid, origin=PROPOSED_BY, owner=UNASSIGNED,
                         created_date=self.today, last_reviewed=self.today,
-                        notes="Inputs proposed by TestDataAgent.")
+                        notes="Inputs proposed by TestDataAgent.",
+                        # Off until a human approves; full tier; risk is the analyst's
+                        # judgment, so it is left blank like any expected result.
+                        enabled=False, tier="full", risk=None)
             if plan.oracle is not None:
                 full.update(plan.oracle(full))     # computable: fill expected values
             else:

@@ -38,6 +38,7 @@ from typing import Optional
 
 import pytest
 
+from shared.dataprovider.scenario_selection import as_params
 from shared.guardrails.data_guard import DataGuard
 from shared.guardrails.sheet_schemas import PRIOR_AUTH_SCHEMA
 
@@ -114,8 +115,7 @@ class TestPriorAuthScenariosFromExcel:
 
     @pytest.mark.parametrize(
         "scenario",
-        _SCENARIOS,
-        ids=[s["scenario_id"] for s in _SCENARIOS],
+        as_params(_SCENARIOS),  # honours the sheet's enabled, tier and risk columns
     )
     def test_decision_matches_expected(self, scenario: dict) -> None:
         """
@@ -157,8 +157,7 @@ class TestPriorAuthScenariosFromExcel:
 
     @pytest.mark.parametrize(
         "scenario",
-        [s for s in _SCENARIOS if str(s.get("expected_decision", "")).upper() == "DENIED"],
-        ids=[s["scenario_id"] for s in _SCENARIOS if str(s.get("expected_decision", "")).upper() == "DENIED"],
+        as_params([s for s in _SCENARIOS if str(s.get("expected_decision", "")).upper() == "DENIED"]),
     )
     def test_denial_reason_present(self, scenario: dict) -> None:
         """
@@ -176,8 +175,7 @@ class TestPriorAuthScenariosFromExcel:
 
     @pytest.mark.parametrize(
         "scenario",
-        _SCENARIOS,
-        ids=[s["scenario_id"] for s in _SCENARIOS],
+        as_params(_SCENARIOS),  # honours the sheet's enabled, tier and risk columns
     )
     def test_scenario_has_required_columns(self, scenario: dict) -> None:
         """

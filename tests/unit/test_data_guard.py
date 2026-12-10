@@ -16,7 +16,8 @@ from shared.guardrails.sheet_schemas import LOAN_SCHEMA, PRIOR_AUTH_SCHEMA
 
 pytestmark = pytest.mark.unit
 
-PROV = {"origin": "Synthetic", "owner": "Neil Marshall", "created_date": "2026-11-11", "last_reviewed": "2026-11-16"}
+PROV = {"origin": "Synthetic", "owner": "Neil Marshall", "created_date": "2026-11-11", "last_reviewed": "2026-11-16",
+        "enabled": True, "tier": "regression", "risk": "medium"}
 
 
 def _loan(sid="LOAN-001", amount=10000, term=36, rate=8.5, pay=315.68, interest=1364.48, **extra):
@@ -193,3 +194,13 @@ def test_validate_does_not_change_the_rows():
     before = copy.deepcopy(rows)
     _issues(LOAN_SCHEMA, rows)
     assert rows == before
+
+
+@pytest.mark.parametrize("field, value", [("enabled", "maybe"), ("tier", "nightly"), ("risk", "critical")])
+def test_bad_selection_cells(field, value):
+    assert any(i.column == field for i in _issues(LOAN_SCHEMA, [_loan(**{field: value})]))
+
+
+@pytest.mark.parametrize("value", [True, False, "yes", "No", "TRUE", "0"])
+def test_enabled_accepts_excel_booleans_and_yes_no(value):
+    assert _issues(LOAN_SCHEMA, [_loan(enabled=value)]) == []

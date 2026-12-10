@@ -33,7 +33,10 @@ def _propose(name, path):
 
 def test_loan_proposals_use_the_formula_and_pass_dataguard():
     approved, p = _propose("loan", LOANS)
-    assert p.rows and p.oracle_used and p.notes == []
+    assert p.rows and p.oracle_used
+    # The only open item on a loan proposal is the risk rating, which is the analyst's call.
+    assert {n.column for n in p.notes} == {"risk"}
+    assert all(r["enabled"] is False and r["tier"] == "full" for r in p.rows)
     for row in p.rows:
         principal, rate = Decimal(str(row["loan_amount"])), Decimal(str(row["annual_rate_pct"]))
         assert row["expected_monthly_payment"] == _monthly_payment(principal, rate, int(row["term_months"]))
@@ -75,7 +78,8 @@ def test_unapproved_rows_cannot_join_the_approved_sheet():
 
 def test_once_a_human_takes_over_the_row_is_valid():
     approved, p = _propose("loan", LOANS)
-    reviewed = [dict(r, owner="Neil Marshall", origin="Synthetic. Boundary case reviewed") for r in p.rows]
+    reviewed = [dict(r, owner="Neil Marshall", origin="Synthetic. Boundary case reviewed", risk="medium")
+                for r in p.rows]
     assert DataGuard(LOAN_SCHEMA).validate(approved + reviewed) == []
 
 
