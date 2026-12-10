@@ -1,4 +1,18 @@
 ## 2026-12-09
+- feat(agent): TestDataAgent proposes scenario rows; a human approves (12-month plan Phase C)
+  - new: shared/agent/test_data_agent.py. Proposes rows the approved sheet does not cover, gives them new ids, marks them
+    origin "Proposed by TestDataAgent" and owner UNASSIGNED, runs DataGuard on every proposal, and writes a NEW workbook
+    with a "proposed" tab and a "dataguard_notes" tab. The approved sheet is never written
+  - The oracle rule: expected results are filled only when a formula can compute them. Loans: 7 boundary cases (smallest
+    and largest principal, 1 and 480 months, 0.01% and 100% rates, zero-rate rounding) with payment and interest from
+    loan_math. Prior auth: 16 uncovered plan and procedure combinations, decision and denial reason left blank, and
+    DataGuard reports each as needing an analyst
+  - new DataGuard rule human_approved (both schemas): an approved sheet may not hold rows still marked as proposed or
+    owned by UNASSIGNED, so pasting proposals without review fails at load
+  - Deterministic proposers, so the agent is fully testable offline; a model-backed proposer can sit behind the same
+    interface and would pass through the same oracle rule and DataGuard check
+  - new: tests/unit/test_test_data_agent.py (10 tests). test_data_agent.py 100%; agent package 87.8%; floor 85 to 87
+  - pytest -m unit: 504 tests (503 passed, 1 skipped)
 - feat(guardrails): DataGuard validates analyst-owned Excel sheets before any test runs (12-month plan Phase C, started early)
   - new: shared/guardrails/data_guard.py. Checks required and unexpected columns (with a "did you mean" hint for header
     typos), cell type, range, allowed values and format, cross-field row rules, duplicate ids, and personal data shapes

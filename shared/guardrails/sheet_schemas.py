@@ -14,7 +14,15 @@ from decimal import Decimal
 from typing import Any, Dict, Optional
 
 from projects.fintech.api.models.loan_math import CENT, _monthly_payment, _total_interest
-from shared.guardrails.data_guard import PROVENANCE, Column, SheetSchema, _blank, reviewed_after_created, to_decimal
+from shared.guardrails.data_guard import (
+    PROVENANCE,
+    Column,
+    SheetSchema,
+    _blank,
+    human_approved,
+    reviewed_after_created,
+    to_decimal,
+)
 
 # ── fintech: loan scenarios ────────────────────────────────────────────────
 
@@ -57,7 +65,7 @@ LOAN_SCHEMA = SheetSchema(
         Column("notes", required=False),
         *PROVENANCE,
     ),
-    row_rules=(payment_matches_formula, interest_matches_formula, reviewed_after_created),
+    row_rules=(payment_matches_formula, interest_matches_formula, reviewed_after_created, human_approved),
 )
 
 # ── healthcare: prior authorization scenarios ──────────────────────────────
@@ -89,5 +97,5 @@ PRIOR_AUTH_SCHEMA = SheetSchema(
         Column("notes", required=False),
         *PROVENANCE,
     ),
-    row_rules=(denial_reason_matches_decision, reviewed_after_created),
+    row_rules=(denial_reason_matches_decision, reviewed_after_created, human_approved),
 )

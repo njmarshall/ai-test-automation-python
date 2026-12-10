@@ -224,6 +224,16 @@ def reviewed_after_created(row: Dict[str, Any]) -> Optional[str]:
     return None
 
 
+def human_approved(row: Dict[str, Any]) -> Optional[str]:
+    """An approved sheet may not hold rows the TestDataAgent proposed and no human took over."""
+    origin = str(row.get("origin") or "")
+    owner = str(row.get("owner") or "").strip()
+    if origin.startswith("Proposed by TestDataAgent") or owner == "UNASSIGNED":
+        return ("row was proposed by TestDataAgent and not yet approved: a human must review it, "
+                "set owner to their name and replace origin before it joins the approved sheet")
+    return None
+
+
 PROVENANCE = (
     Column("origin", hint="where the scenario came from, e.g. 'Synthetic' or a ticket id"),
     Column("owner", hint="the person who owns this row"),

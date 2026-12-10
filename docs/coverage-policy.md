@@ -20,7 +20,7 @@ Coverage is measured with `pytest -m unit`: no network, no secrets, about 3 seco
 |---|---|---|---|
 | Safety critical | guardrails, dataprovider, async, jira, observability, config, reporting, ai, assertions | 90 to 95% | These decide what reaches Claude, what data a test trusts, and what a human is told. A gap here is a silent correctness risk. |
 | Core logic | oracle 80%, contract 70% | 70 to 80% | Pure decision logic. Should rise toward the safety tier. |
-| LLM boundary | agent 85%, evaluation 55%, mcp 50% | 50 to 65% | Lower because the interesting branches sit behind a Claude call or an external service. Raised as seams are added (Phase B). |
+| LLM boundary | agent 87%, evaluation 55%, mcp 50% | 50 to 65% | Lower because the interesting branches sit behind a Claude call or an external service. Raised as seams are added (Phase B). |
 | Integration exercised | http 60% | 60% | ApiClient and auth are mostly reached by live API tests, which the gate does not count. Raised from 35% on November 27 when local_sandbox.py arrived with full unit tests. |
 | Excluded | performance | none | Locust and k6 driver scripts, run by the k6 and performance jobs. |
 | **Overall** | all gated packages | **88%** | Measured 88.2% (raised from 80% on November 24, 82% to 84% on November 25, 84% to 85% on November 29, 85% to 86% on December 2, 86% to 87% on December 5, 87% to 88% on December 9). |
