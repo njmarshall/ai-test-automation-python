@@ -1,4 +1,11 @@
 ## 2026-12-11
+- test(guardrails): mutation testing of DataGuard: 17 of 17 real mutants killed
+  - Planted 18 bugs in shared/guardrails/data_guard.py (missing and unexpected columns, empty cells, minimum and
+    maximum, off-by-one on the minimum, whole numbers, prefix-only pattern match, enums, yes/no, dates, personal data,
+    duplicate ids, row rules, the always-run approval check, Excel row numbers). 17 were killed by the existing tests
+  - The survivor was an equivalent mutant: removing parse_bool's bool shortcut changes nothing, because str(True) is
+    "True". No test can catch it and none is needed; it is left out of the saved list
+  - scripts/mutation_smoke.py now runs both safety gates (healing_policy.py 15 mutants, data_guard.py 17 mutants)
 - feat(data): CSV review copies of the analyst-owned Excel sheets (Phase C)
   - Git stores .xlsx as binary, so a pull request that changed a scenario sheet showed only "binary file changed"
   - new: scripts/export_sheet_csv.py writes a plain CSV next to every projects/**/data/*.xlsx (stable column order,
