@@ -55,13 +55,10 @@ from datetime import datetime, timezone
 from typing import Dict, List, Optional, Tuple
 from uuid import uuid4
 
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import JSONResponse
 
 from projects.payments.api.models.payment_models import (
-    Currency,
-    ErrorResponse,
-    IdempotencyConflictResponse,
     PaymentRequest,
     PaymentResponse,
     PaymentStatus,

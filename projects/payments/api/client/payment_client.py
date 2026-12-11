@@ -14,11 +14,6 @@ from uuid import uuid4
 
 import httpx
 
-from projects.payments.api.models.payment_models import (
-    Currency,
-    PaymentRequest,
-    PaymentResponse,
-)
 
 
 class PaymentClient:
