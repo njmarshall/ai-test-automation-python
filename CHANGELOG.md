@@ -1,3 +1,20 @@
+## 2026-12-10
+- feat(agent): ClaudeProposer gives TestDataAgent creative scenario ideas behind the same safety rules (Phase C)
+  - new: shared/agent/claude_proposer.py. Asks Claude for new scenarios the sheet does not cover, listing only the
+    input columns with their types, ranges and allowed values. The prompt is PHI scrubbed with InputGuard and each call
+    is recorded by AiObserver (call name test_data_proposal) for cost telemetry
+  - The rule: the AI proposes, the formula decides, the human approves. Claude's reply keeps input columns only; any
+    expected value, decision, risk, owner, enabled flag or id it writes is dropped and listed in dropped_keys. The agent
+    then overwrites those columns again whatever the proposer returns: the loan formula sets expected values, a
+    prior-auth decision stays blank, rows start disabled, UNASSIGNED and unrated
+  - Every idea still goes through DataGuard (an out-of-range term is reported, not trusted) and the duplicate check
+  - A reply that is not a JSON list of objects gives no rows and a reason, never a crash; fenced JSON is accepted
+  - The real call raises if ANTHROPIC_API_KEY is missing, so an empty run cannot pass silently
+  - new: tests/unit/test_claude_proposer.py (15 tests, fake Claude, no network), including a rogue proposer that filters
+    nothing, to prove the agent enforces the rules on its own
+  - Coverage: claude_proposer.py 96.7%, agent 88.5%, overall 89.3%. Floors raised: agent 87 to 88, overall 88 to 89
+  - pytest -m unit: 536 tests (535 passed, 1 skipped)
+
 ## 2026-12-09
 - feat(dataprovider): analysts select scenarios from the sheet with enabled, tier and risk columns (Phase C)
   - Both sheets gain enabled (yes/no), tier (smoke, regression, full) and risk (high, medium, low). Initial values set
