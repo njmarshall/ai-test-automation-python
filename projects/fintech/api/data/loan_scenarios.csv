@@ -1,0 +1,8 @@
+scenario_id,scenario_label,loan_amount,term_months,annual_rate_pct,expected_monthly_payment,expected_total_interest,notes,origin,owner,created_date,last_reviewed,enabled,tier,risk
+LOAN-001,Standard personal loan,10000,36,8.5,315.68,1364.48,Baseline — mid-tier credit,Synthetic. Authored for this framework,Neil Marshall,2026-11-11,2026-11-16,TRUE,smoke,medium
+LOAN-002,High-value home improvement,50000,60,6.9,987.7,9262,Collateralized — lower rate,Synthetic. Authored for this framework,Neil Marshall,2026-11-11,2026-11-16,TRUE,regression,medium
+LOAN-003,Short-term small loan,2500,12,12,222.12,165.44,High APR short term,Synthetic. Authored for this framework,Neil Marshall,2026-11-11,2026-11-16,TRUE,regression,low
+LOAN-004,Max principal edge case,100000,84,7.5,1533.83,28841.72,Upper limit stress test,Synthetic. Authored for this framework,Neil Marshall,2026-11-11,2026-11-16,TRUE,regression,high
+LOAN-005,Minimum viable loan,1000,24,9.9,46.1,106.4,Floor boundary,Synthetic. Authored for this framework,Neil Marshall,2026-11-11,2026-11-16,TRUE,regression,low
+LOAN-006,Zero-interest promo rate,5000,12,0,416.67,0,Promotional — no interest accrues,Synthetic. Authored for this framework,Neil Marshall,2026-11-11,2026-11-16,TRUE,smoke,high
+LOAN-007,High-risk subprime,15000,48,24,489.03,8473.44,Subprime tier — SLA stress,Synthetic. Authored for this framework,Neil Marshall,2026-11-11,2026-11-16,TRUE,regression,high

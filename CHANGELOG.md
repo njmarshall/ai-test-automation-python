@@ -1,3 +1,15 @@
+## 2026-12-11
+- feat(data): CSV review copies of the analyst-owned Excel sheets (Phase C)
+  - Git stores .xlsx as binary, so a pull request that changed a scenario sheet showed only "binary file changed"
+  - new: scripts/export_sheet_csv.py writes a plain CSV next to every projects/**/data/*.xlsx (stable column order,
+    TRUE/FALSE, ISO dates, Excel lock files ignored); --check exits 1 if a copy is missing or stale. The .xlsx stays
+    the source of truth; the CSV is generated, never edited by hand
+  - new: loan_scenarios.csv and prior_auth_scenarios.csv
+  - new: tests/unit/test_sheet_csv_copies.py (5 tests): every committed sheet has a current copy, so a sheet change
+    cannot be merged without its readable diff; one changed cell shows as exactly one changed line
+  - chore(payments): removed 8 unused imports from the payments client, sandbox and models (4a036d6)
+  - pytest -m unit: 541 tests (540 passed, 1 skipped)
+
 ## 2026-12-10
 - feat(agent): ClaudeProposer gives TestDataAgent creative scenario ideas behind the same safety rules (Phase C)
   - new: shared/agent/claude_proposer.py. Asks Claude for new scenarios the sheet does not cover, listing only the
