@@ -1,0 +1,35 @@
+{
+  "_about": "AI-generated test baselines. Maintained by scripts/ai_baselines.py; see its docstring.",
+  "files": {
+    "projects/fintech/api/ai/generated/test_market_data_ai.py": {
+      "model": "unrecorded",
+      "generator": "generate_fintech_tests.py",
+      "generated_on": "2026-07-02",
+      "sha256": "562dc2bb7e4755f3f0ca8798fbf20c95d1f992f9d6ee033e81bbef08e4577cc7",
+      "status": "pending-review",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": "Hand-edited after generation (81e3d3a, 2026-09-09: flaky marker) with no recorded review."
+    },
+    "projects/healthcare_fhir/api/ai/generated/test_patient_ai.py": {
+      "model": "unrecorded",
+      "generator": "generate_tests.py",
+      "generated_on": "2026-06-22",
+      "sha256": "4c772f5a66b72a138aa79ff280b806b09560baa9f6bdf68a0e9434aa414b1fdd",
+      "status": "pending-review",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": "Hand-edited after generation (0d1db28, 2026-06-22: HAPI sandbox fixes, skip) with no recorded review."
+    },
+    "projects/insurance/api/ai/generated/test_policy_ai.py": {
+      "model": "unrecorded",
+      "generator": "generate_insurance_tests.py",
+      "generated_on": "2026-06-23",
+      "sha256": "84eec374535b5afaed79de7f6670b5f8e3db3379f5a0b98063aa46a929455e51",
+      "status": "pending-review",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": "Unchanged since generation (fc2d896)."
+    }
+  }
+}

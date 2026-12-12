@@ -29,7 +29,10 @@ OUTPUT_PATH  = REPO_ROOT / "projects/fintech/api/ai/generated/test_market_data_a
 PHASE1_TESTS = REPO_ROOT / "projects/fintech/api/tests/test_market_data.py"
 
 sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
+from shared.config.models import GENERATOR_MODEL  # noqa: E402
+from ai_baselines import record as record_baseline  # noqa: E402
 from shared.ai.test_generator import BaseTestGenerator
 
 
@@ -265,7 +268,7 @@ def main() -> None:
 
     # AI generation
     print("\n── AI test generation ──────────────────────────────────")
-    print(f"Model  : claude-sonnet-4-6")
+    print(f"Model  : {GENERATOR_MODEL}")
     print(f"Spec   : Coinbase public market data API")
     print(f"Output : {OUTPUT_PATH.relative_to(REPO_ROOT)}")
     print()
@@ -293,6 +296,11 @@ def main() -> None:
     # Write to disk
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(full_output, encoding="utf-8")
+    # Version the new baseline: model, fingerprint, pending human review.
+    record_baseline(OUTPUT_PATH.relative_to(REPO_ROOT).as_posix(),
+                    model=GENERATOR_MODEL, generator="generate_fintech_tests.py")
+    print("Recorded in projects/ai_generated_manifest.json as pending-review.")
+    print("After reading the diff: python scripts/ai_baselines.py approve <file> --reviewer \"Name\"")
 
     print(f"Done. Generated {len(generated_code.splitlines())} lines.")
     print(f"Saved to: {OUTPUT_PATH.relative_to(REPO_ROOT)}")

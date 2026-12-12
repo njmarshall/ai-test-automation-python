@@ -22,11 +22,15 @@ _SHARED = Path("shared")
 _SOURCE_OF_TRUTH = _SHARED / "config" / "models.py"
 # The price table must name models; it is the one other file allowed to.
 _PRICE_TABLE = _SHARED / "observability" / "llm_cost.py"
-_MODEL_LITERAL = re.compile(r"""["']claude-[a-z0-9][a-z0-9.\-]*["']""")
+# Quoted ids, plus bare ids inside strings such as f"Model : claude-sonnet-4-6".
+_MODEL_LITERAL = re.compile(r"""["'\s:]claude-(?:sonnet|opus|haiku|fable)-[0-9]""")
 
 
 def _python_files():
-    return sorted(p for p in _SHARED.rglob("*.py") if p not in (_SOURCE_OF_TRUTH, _PRICE_TABLE))
+    shared = [p for p in _SHARED.rglob("*.py") if p not in (_SOURCE_OF_TRUTH, _PRICE_TABLE)]
+    # The root generator scripts printed a hardcoded model until December 11, 2026.
+    generators = list(Path(".").glob("generate_*tests.py"))
+    return sorted(shared + generators)
 
 
 @pytest.mark.parametrize("path", _python_files(), ids=lambda p: str(p))

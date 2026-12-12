@@ -1,4 +1,18 @@
 ## 2026-12-11
+- feat(ai): baseline versioning for the AI-generated test files (Phase B)
+  - The three files under projects/*/api/ai/generated/ are the framework's AI baselines. Nothing recorded which model
+    wrote them or who reviewed them, and two were hand-edited after generation with no recorded review
+  - new: projects/ai_generated_manifest.json: model, generator, date, sha256 fingerprint, status, reviewer per file
+  - new: scripts/ai_baselines.py with status, record and approve commands
+  - new: tests/unit/test_ai_baselines.py (8 tests). Fails on an untracked file, a missing file, or a file changed since
+    its last review. Warns, never fails, when a file is pending review or came from a model other than the pinned one:
+    a model upgrade is a re-baselining event a human signs off
+  - The three generator scripts now record each new file as pending-review with GENERATOR_MODEL, and print the pinned
+    model instead of a hardcoded "claude-sonnet-4-6". The model pinning guard now scans them and also catches bare model
+    ids inside strings
+  - All three files start as pending-review, model unrecorded (generated June and July 2026). Approval is left to the
+    framework owner. See docs/ai-baselines.md
+  - pytest -m unit: 552 tests (551 passed, 1 skipped); coverage 89.3%
 - test(guardrails): mutation testing of DataGuard: 17 of 17 real mutants killed
   - Planted 18 bugs in shared/guardrails/data_guard.py (missing and unexpected columns, empty cells, minimum and
     maximum, off-by-one on the minimum, whole numbers, prefix-only pattern match, enums, yes/no, dates, personal data,
