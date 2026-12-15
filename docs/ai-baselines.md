@@ -47,4 +47,4 @@ A hand edit follows the same path: after the edit, a reviewer runs `approve`, an
 
 ## Current state (December 11, 2026)
 
-All three files are `pending-review` with model `unrecorded`, because they were generated in June and July 2026 before the manifest existed. The insurance file is unchanged since generation. The FHIR and fintech files were hand-edited afterwards. Approving them is a human decision for the framework owner.
+All three files are `pending-review`. They were generated in June and July 2026 before the manifest existed; the model, `claude-sonnet-4-6`, comes from git history (the generator's default model at each generating commit). The insurance file is unchanged since generation. The FHIR and fintech files were hand-edited afterwards. Approving them is a human decision for the framework owner.

@@ -10,8 +10,9 @@
   - The three generator scripts now record each new file as pending-review with GENERATOR_MODEL, and print the pinned
     model instead of a hardcoded "claude-sonnet-4-6". The model pinning guard now scans them and also catches bare model
     ids inside strings
-  - All three files start as pending-review, model unrecorded (generated June and July 2026). Approval is left to the
-    framework owner. See docs/ai-baselines.md
+  - All three files start as pending-review (generated June and July 2026). Model claude-sonnet-4-6, taken from git
+    history: the generator's DEFAULT_MODEL at each generating commit. Approval is left to the framework owner.
+    See docs/ai-baselines.md
   - pytest -m unit: 552 tests (551 passed, 1 skipped); coverage 89.3%
 - test(guardrails): mutation testing of DataGuard: 17 of 17 real mutants killed
   - Planted 18 bugs in shared/guardrails/data_guard.py (missing and unexpected columns, empty cells, minimum and
