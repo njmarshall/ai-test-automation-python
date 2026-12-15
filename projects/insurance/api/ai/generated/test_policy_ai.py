@@ -51,6 +51,7 @@ class TestCreatePolicy:
             .has_field("userId")
         )
 
+    @pytest.mark.sandbox_only
     def test_create_policy_simulated_id_is_101(self, insurance_client: InsuranceClient) -> None:
         """JSONPlaceholder simulation contract: POST always returns id == 101."""
         payload = InsuranceFactory.build_policy_dict()
@@ -142,6 +143,7 @@ class TestDeletePolicy:
         response = insurance_client.delete_policy(1)
         InsuranceValidator(response).status(200)
 
+    @pytest.mark.sandbox_only
     def test_delete_policy_returns_empty_json_body(self, insurance_client: InsuranceClient) -> None:
         """JSONPlaceholder contract: DELETE response body must be an empty JSON object {}."""
         response = insurance_client.delete_policy(2)

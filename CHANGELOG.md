@@ -1,3 +1,17 @@
+## 2026-12-15
+- feat(config): TEST_ENV (test, staging, production) and a sandbox_only marker
+  - Until now the repo had no notion of which environment a run was aimed at. Some tests assert how the FAKE API behaves
+    (POST returns id 101, DELETE returns {}), which is false against any real system
+  - new: shared/config/environment.py. TEST_ENV is test (default), staging or production. A misspelled value raises an
+    error instead of silently meaning test
+  - new: @pytest.mark.sandbox_only. The root conftest skips these tests unless TEST_ENV is test, and the skip reason names
+    the environment. Registered in pytest.ini
+  - Tagged the two insurance tests that depend on JSONPlaceholder. The file changed, so its baseline fingerprint was
+    refreshed and it stays pending-review until a human approves it
+  - The insurance generator spec now tells the model to tag simulation dependent tests. A unit test fails if a
+    regeneration drops the tags
+  - new: tests/unit/test_environment.py (10 tests), including an end to end pytester run under TEST_ENV=production
+
 ## 2026-12-11
 - feat(ai): baseline versioning for the AI-generated test files (Phase B)
   - The three files under projects/*/api/ai/generated/ are the framework's AI baselines. Nothing recorded which model

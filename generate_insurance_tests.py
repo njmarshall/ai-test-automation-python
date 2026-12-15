@@ -102,6 +102,7 @@ INSURANCE_SPEC = {
         "GET /posts/{id} returns 404 for id > 100",
         "DELETE always returns 200 with empty body {}",
         "All responses are JSON",
+        "Any test that asserts the simulated behaviour above (id=101, empty DELETE body) must be marked @pytest.mark.sandbox_only: it is false against a real system",
     ],
 }
 

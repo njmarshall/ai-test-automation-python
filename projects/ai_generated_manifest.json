@@ -25,11 +25,11 @@
       "model": "claude-sonnet-4-6",
       "generator": "generate_insurance_tests.py",
       "generated_on": "2026-06-23",
-      "sha256": "84eec374535b5afaed79de7f6670b5f8e3db3379f5a0b98063aa46a929455e51",
+      "sha256": "29ce0e06246fda545e8fa960102f42dd4e30a21c908fb0a9254c9b3da9a0f20c",
       "status": "pending-review",
       "reviewed_by": null,
       "reviewed_on": null,
-      "notes": "Model from git history: BaseTestGenerator.DEFAULT_MODEL was claude-sonnet-4-6 at fc2d896. Unchanged since generation (fc2d896)."
+      "notes": "Model from git history: BaseTestGenerator.DEFAULT_MODEL was claude-sonnet-4-6 at fc2d896. Unchanged since generation (fc2d896). 2026-12-15: two JSONPlaceholder dependent tests tagged @pytest.mark.sandbox_only (id 101, empty DELETE body); fingerprint refreshed, still awaiting human approval."
     }
   }
 }
