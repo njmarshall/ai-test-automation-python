@@ -17,7 +17,7 @@ Labels can lie, so this audit classifies tests by **evidence**, not by folder or
 |---|---|---|---|
 | Unit | Pure memory. No server, no network, no secrets. Milliseconds. | 297 | 62% |
 | Local integration | Starts a sandbox the suite owns (FastAPI payments and scheduling servers, SQLite). No internet. | 68 | 14% |
-| Live external integration | Calls an API the suite does not own (Petstore, HAPI FHIR, public market data, Claude). | 100 | 21% |
+| Live external integration | Calls an API the suite does not own (HAPI FHIR, public market data, public sandboxes, Claude). | 100 | 21% |
 | UI end to end | Playwright against a running browser. | 12 | 3% |
 | **Total** | | **477** | |
 

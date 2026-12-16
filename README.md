@@ -6,7 +6,7 @@
 [![Domains](https://img.shields.io/badge/domains-4-orange.svg)](https://github.com/njmarshall/ai-test-automation-python)
 [![CI Jobs](https://img.shields.io/badge/CI%20jobs-17%20parallel-success.svg)](https://github.com/njmarshall/ai-test-automation-python/actions)
 
-Production-grade AI-powered test automation framework across healthcare FHIR, insurance, fintech, and PetStore domains. Built with enterprise design patterns, AI test generation, self-healing agents, and a complete AI quality pipeline.
+Production-grade AI-powered test automation framework across healthcare FHIR, insurance, fintech, and payments domains. Built with enterprise design patterns, AI test generation, self-healing agents, and a complete AI quality pipeline.
 
 > **Improvement roadmap:** [Q1 2027 Three-Month Improvement Roadmap](https://claude.ai/artifact/LRLECcaQ3PRjokMbWyXjqc) — Foundation Hardening (Nov), Observability and Intelligence (Dec), FAANG-Readiness Layer (Jan). Updated each quarter to track framework maturity version-to-version.
 >
@@ -59,7 +59,6 @@ HealingResult — PASS or REJECTED
 | healthcare_fhir | FHIR R4 Patient, Encounter, Observation | HAPI FHIR explorer (Playwright) | 10 tests | AsyncPoller + EventSequencer |
 | insurance | Policy CRUD (JSONPlaceholder) | JSONPlaceholder docs (Playwright) | 12 tests | AsyncPoller |
 | fintech | Coinbase market data, exchange rates, spot prices | Coinbase price page (Playwright) | 15 tests | AsyncPoller + EventSequencer |
-| petstore | PetStore REST API (Swagger) | Swagger UI (Playwright) | planned | planned |
 | payments | Idempotency, refunds, webhooks, async (44 tests) | — | — | AsyncPoller (6 tests) |
 | sql | Data quality: NULL, uniqueness, range, schema across 3 domains (15 tests) | — | — | — |
 

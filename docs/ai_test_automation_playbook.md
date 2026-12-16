@@ -128,7 +128,7 @@ git diff --name-only
 
 # 4. Verify no hand-crafted tests were modified unexpectedly
 git diff projects/healthcare_fhir/api/tests/
-git diff projects/petstore/api/tests/
+git diff projects/healthcare_fhir/api/tests/
 git diff projects/insurance/api/tests/
 
 # 5. Only then commit
@@ -194,7 +194,6 @@ projects/
 ├── healthcare_fhir/api/tests/    3 Observation tests  
 ├── healthcare_fhir/api/ai/       8 AI-generated Patient tests + 1 skipped
 ├── healthcare_fhir/ui/tests/     3 Playwright UI tests
-├── petstore/api/tests/           11 PetStore API tests
 └── insurance/api/tests/          5 Insurance Policy tests
 ─────────────────────────────────────────────────────
 Total: 37 passed, 1 skipped | CI: 4 jobs green ✅
@@ -272,8 +271,8 @@ Testing real market data (currencies, exchange rates, spot prices) shows:
 
 **High-level answer:**
 > "I built an AI-powered test automation framework as a co-pilot workflow
-> between me and Claude. It covers 4 domains — healthcare FHIR, insurance,
-> fintech, and PetStore — with 73 tests passing across API and UI layers.
+> between me and Claude. It covers 3 domains — healthcare FHIR, insurance,
+> and fintech — with 73 tests passing across API and UI layers.
 > Each capstone follows the same layered architecture: Singleton config,
 > Facade client, CRTP models, Factory test data, and Fluent assertions.
 > The AI generates tests automatically from API specs, and a StalenessDetector
@@ -338,7 +337,7 @@ Testing real market data (currencies, exchange rates, spot prices) shows:
 | Metric | Value |
 |---|---|
 | Total tests | 73 passed, 1 skipped |
-| Domains | 4 (FHIR, Insurance, Fintech, PetStore) |
+| Domains | 3 (FHIR, Insurance, Fintech) |
 | AI-generated tests | 37 (10 FHIR + 12 Insurance + 15 Fintech) |
 | Hand-crafted tests | 36 |
 | CI jobs | 5 (all green) |

@@ -11,7 +11,7 @@
 
 | Item | Detail |
 |------|--------|
-| **Tests** | 90 passing across 4 domains |
+| **Tests** | 90 passing across 3 domains |
 | **Language** | Python 3.11+ |
 | **HTTP Client** | httpx (sync + async) |
 | **Models** | Pydantic v2 (CRTP pattern) |
@@ -44,7 +44,6 @@ Each layer has one job. Tests call the Facade — never raw HTTP.
 | `healthcare_fhir` | ~35 | HAPI FHIR R4 | CRTP models · AsyncPoller · 202 pattern |
 | `insurance` | ~20 | Internal mock | Claim lifecycle state machine |
 | `fintech` | ~20 | Internal mock | Async 202 · `status_in` fix |
-| `petstore` | ~15 | Swagger Petstore | Baseline CRUD · Fluent assertions |
 
 ---
 
@@ -109,7 +108,7 @@ Code for surgical test fixes. Architecture stays the engineer's.
 
 ## Interview: The 5 Talking Points
 
-1. **Repo overview** — 90 tests, 4 domains, 5-layer AI co-pilot architecture
+1. **Repo overview** — 90 tests, 3 domains, 5-layer AI co-pilot architecture
 2. **Singleton** — `lru_cache` on classmethod, one session per run
 3. **Async 202 fix** — `status_in` list, derived from Indeed flakiness story
 4. **Claude dual-mode** — Chat for design, Code for targeted fixes
@@ -131,4 +130,4 @@ Full talking points with scripts →
 
 ---
 
-*90 tests · 4 domains · 5 layers · 1 AI co-pilot*
+*90 tests · 3 domains · 5 layers · 1 AI co-pilot*

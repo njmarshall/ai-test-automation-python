@@ -18,10 +18,10 @@ Read one question per day. Say the short answer out loud. Study the code example
 They want to know in 60 seconds: who you are, what you built, and why it matters. They are deciding whether to keep listening.
 
 ### Simple English Explanation
-You are a Senior SDET with 15 years of experience who built an AI-powered test framework from scratch. It has 136 tests across 4 business domains. It uses Claude to generate tests automatically. It has 4 AI quality pillars built in. It has a self-healing agent that fixes its own broken tests.
+You are a Senior SDET with 15 years of experience who built an AI-powered test framework from scratch. It has more than 700 tests across 4 business domains. It uses Claude to generate tests automatically. It has 4 AI quality pillars built in. It has a self-healing agent that fixes its own broken tests.
 
 ### The Short Answer (memorize this)
-> "I am a Senior SDET and AI Test Automation Architect with 15 years of enterprise experience at Salesforce, Microsoft, Indeed, and Finix. Over the past several months I built an AI-powered test framework in Python from scratch with 136 tests across 4 domains — healthcare FHIR R4, insurance, fintech, and PetStore. It implements all 4 AI quality pillars: Evaluation, Guardrails, Observability, and Orchestration. Most recently I completed the SelfHealingAgent — it detects failing tests, generates a fix via Claude, validates the fix with OutputGuard, and requires human approval before applying anything. My father was a family doctor which drives my passion for healthcare AI quality."
+> "I am a Senior SDET and AI Test Automation Architect with 15 years of enterprise experience at Salesforce, Microsoft, Indeed, and Finix. Over the past several months I built an AI-powered test framework in Python from scratch with more than 700 tests across 4 domains — healthcare FHIR R4, insurance, fintech, and payments. It implements all 4 AI quality pillars: Evaluation, Guardrails, Observability, and Orchestration. Most recently I completed the SelfHealingAgent — it detects failing tests, generates a fix via Claude, validates the fix with OutputGuard, and requires human approval before applying anything. My father was a family doctor which drives my passion for healthcare AI quality."
 
 ### What a Staff/Principal SDET Would Add
 > "Note the human approval checkpoint. An agent that commits without approval is a liability, not an asset. Senior engineers build systems they can trust, not just systems that are impressive."
@@ -277,7 +277,7 @@ Contract testing catches this BEFORE deployment.
 
 | Question | Key Phrase | Watch Out For |
 |---|---|---|
-| Q1 Opener | "136 tests, 4 domains, 4 AI pillars, SelfHealingAgent" | Say FHIR **R4** not F4 |
+| Q1 Opener | "700+ tests, 4 domains, 4 AI pillars, SelfHealingAgent" | Say FHIR **R4** not F4 |
 | Q2 Guardrails | "Input side scrubs PHI. Output side validates code." | Mention BOTH sides |
 | Q3 Observability | "Last 5 calls, threshold 0.7, drift before failure" | Connect to Datadog/Indeed |
 | Q4 SelfHealingAgent | "All 4 pillars, human approval always" | Name InputGuard + OutputGuard |

@@ -1,4 +1,12 @@
 ## 2026-12-15
+- docs: PetStore removed from the public documents (step 1 of 2)
+  - README, PLAYBOOK, the playbook doc, the architecture diagram, the interview script and the test pyramid no longer
+    present PetStore as a domain. The code, its 14 tests and its two CI jobs are unchanged; retiring them is step 2
+  - The architecture diagram's fourth domain box now shows the sql suite
+  - The interview script said "136 tests", which was far out of date. It now says more than 700 (743 collected)
+  - Fixed docs/architecture.svg: a pasted terminal line ("% cat ...") on line 1 made it invalid XML, so viewers could
+    refuse to draw it
+  - Older history entries in CHANGELOG.md and docs/coverage-policy.md still mention PetStore on purpose
 - feat(config): TEST_ENV (test, staging, production) and a sandbox_only marker
   - Until now the repo had no notion of which environment a run was aimed at. Some tests assert how the FAKE API behaves
     (POST returns id 101, DELETE returns {}), which is false against any real system
