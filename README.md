@@ -68,7 +68,7 @@ HealingResult — PASS or REJECTED
 
 - **362 passed, 1 skipped** across all domains
 - **37 AI-generated tests** via Anthropic SDK (FHIR, Insurance, Fintech)
-- **12 Playwright UI tests** across all 4 domains
+- **9 Playwright UI tests** across 3 domains
 - **17 parallel CI jobs** running on every push
 - **49 unit tests** — 21 JIRA notifier, 19 SelfHealReport builder, 9 BaseTestGenerator; mocked, fast, no API calls
 - **3 customer journey oracle tests** — prior authorization approval and denial, defect and fix
@@ -157,7 +157,7 @@ Unit tests (`pytest tests/unit -v`) mock the Anthropic client, so they need no A
 | Template Method | AI generators — BaseTestGenerator skeleton |
 | Fluent Interface | Validators — FhirValidator, InsuranceValidator, FintechValidator |
 | Strategy | AsyncPoller — 3 interchangeable polling algorithms |
-| Page Object Model | Playwright UI tests across all 4 domains |
+| Page Object Model | Playwright UI tests across 3 domains |
 | SOLID | Applied throughout all layers |
 
 ---

@@ -1,4 +1,5 @@
 ## 2026-12-16
+- docs(readme): UI test line corrected to 9 tests across 3 domains (PetStore had 3 of the 12)
 - fix(insurance): all_items_have_field_value raised NameError instead of reporting the mismatch
   - Found by pyflakes. A damaged line in its failure message named a variable that did not exist, so a real mismatch (an
     item with the wrong userId) failed with "NameError: name 'body' is not defined" instead of saying which item was wrong
