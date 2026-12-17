@@ -23,8 +23,8 @@ from __future__ import annotations
 
 import pytest
 
-from shared.guardrails.input_guard import InputGuard, ScrubResult
-from shared.guardrails.output_guard import OutputGuard, ValidationResult
+from shared.guardrails.input_guard import InputGuard
+from shared.guardrails.output_guard import OutputGuard
 
 # No network, no secrets, millisecond runtime: counted in the unit layer
 # (docs/test-pyramid.md).

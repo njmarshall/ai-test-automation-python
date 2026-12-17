@@ -10,7 +10,7 @@ SOLID   : OCP — extend with new resource types without modifying base
 
 from __future__ import annotations
 
-from typing import Generic, List, Optional, TypeVar
+from typing import Generic, Optional, TypeVar
 
 from pydantic import BaseModel, Field
 

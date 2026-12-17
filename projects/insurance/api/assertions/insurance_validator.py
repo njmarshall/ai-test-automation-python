@@ -120,7 +120,7 @@ class InsuranceValidator:
         for item in data:
             actual = item.get(field)
             assert actual == expected, (
-            f"Expected body {expected!r}, got {body!r}."
+                f"Expected every item to have {field}={expected!r}, "
                 f"but found {field}={actual!r}."
             )
         return self

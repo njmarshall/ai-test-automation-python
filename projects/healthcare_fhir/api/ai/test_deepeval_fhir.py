@@ -24,7 +24,6 @@ Architecture
 from __future__ import annotations
 
 import ast
-import os
 from pathlib import Path
 
 import pytest
@@ -114,7 +113,7 @@ class TestDeepEvalFhir:
         evaluator = FhirTestEvaluator(threshold=0.7)
         report    = evaluator.evaluate_suite(methods)
 
-        print(f"\nDeepEval Evaluation Report:")
+        print("\nDeepEval Evaluation Report:")
         print(f"Total evaluations: {report['total']}")
         print(f"Passed: {report['passed']}")
         print(f"Pass rate: {report['pass_rate']:.1%}")

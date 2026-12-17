@@ -22,8 +22,6 @@ from __future__ import annotations
 
 import re
 
-from playwright.sync_api import Page, expect
-
 from projects.healthcare_fhir.ui.pages.base_page import BasePage
 
 # ---------------------------------------------------------------------- #

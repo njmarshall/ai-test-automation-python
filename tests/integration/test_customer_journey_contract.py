@@ -26,7 +26,6 @@ from __future__ import annotations
 import time
 from datetime import date
 
-import pytest
 import requests
 from playwright.sync_api import expect
 

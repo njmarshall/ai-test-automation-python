@@ -25,8 +25,6 @@ Playwright auto-waits so no explicit waits are needed.
 
 from __future__ import annotations
 
-from playwright.sync_api import Page, expect
-
 from projects.healthcare_fhir.ui.pages.base_page import BasePage
 
 

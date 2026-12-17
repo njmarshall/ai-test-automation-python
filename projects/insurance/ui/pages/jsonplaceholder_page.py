@@ -23,8 +23,6 @@ Testing the JSONPlaceholder UI bridges our Insurance API tests with UI layer:
 
 from __future__ import annotations
 
-from playwright.sync_api import Page
-
 from projects.healthcare_fhir.ui.pages.base_page import BasePage
 
 

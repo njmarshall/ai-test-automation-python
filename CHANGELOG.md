@@ -1,3 +1,15 @@
+## 2026-12-16
+- fix(insurance): all_items_have_field_value raised NameError instead of reporting the mismatch
+  - Found by pyflakes. A damaged line in its failure message named a variable that did not exist, so a real mismatch (an
+    item with the wrong userId) failed with "NameError: name 'body' is not defined" instead of saying which item was wrong
+  - The message now names the field, the expected value and the value found
+  - new: tests/unit/test_insurance_validator.py (5 tests). Confirmed the old code raised NameError on the same input
+- chore(lint): projects/ and tests/integration are pyflakes clean except for generated files and one unused variable
+  - Removed 21 unused imports, 3 unused variables and 3 f-strings with no placeholders
+  - Left on purpose: test_patient.py computes new_family in the update test but never checks it, so the test does not
+    verify the updated family name its docstring promises. That is a live test, so it needs a run with network
+  - pytest -m unit: 568 tests (567 passed, 1 skipped); 748 tests collected overall; coverage gate passes
+
 ## 2026-12-15
 - docs: PetStore removed from the public documents (step 1 of 2)
   - README, PLAYBOOK, the playbook doc, the architecture diagram, the interview script and the test pyramid no longer

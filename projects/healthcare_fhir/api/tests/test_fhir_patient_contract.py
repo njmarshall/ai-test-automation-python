@@ -27,9 +27,7 @@ from __future__ import annotations
 
 import pytest
 
-from projects.healthcare_fhir.api.assertions.fhir_validator import FhirValidator
 from projects.healthcare_fhir.api.client.fhir_client import FhirClient
-from projects.healthcare_fhir.api.data.fhir_factory import FhirFactory
 from shared.contract.fhir_patient_contract import FhirPatientContract
 
 

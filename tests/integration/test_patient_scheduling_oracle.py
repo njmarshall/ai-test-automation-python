@@ -47,11 +47,10 @@ Run in CI
 """
 from __future__ import annotations
 
-import threading
 import time
 import uuid
-from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from dataclasses import dataclass
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import pytest
@@ -476,13 +475,13 @@ class TestPatientSchedulingOracle:
         # ── 3. Reserve slot in availability service ────────────────────────
         reserve_resp = client.reserve_slot(SLOT_ID, booking_id)
         assert reserve_resp.status_code == 200, (
-            f"Availability service rejected slot reservation. "
-            f"Double-booking is possible."
+            "Availability service rejected slot reservation. "
+            "Double-booking is possible."
         )
         slot = client.get_slot(SLOT_ID).json()
         assert slot["available"] is False, (
-            f"Slot still available after booking. "
-            f"Another patient can claim the same appointment."
+            "Slot still available after booking. "
+            "Another patient can claim the same appointment."
         )
 
         # ── 4. Queue reminder ──────────────────────────────────────────────

@@ -23,12 +23,11 @@ These models represent three domains:
 
 from __future__ import annotations
 
-from datetime import date, datetime
-from typing import Optional
+from datetime import datetime
 
 from sqlalchemy import (
     Boolean, CheckConstraint, Column, Date, DateTime,
-    Float, Integer, String, Text, UniqueConstraint,
+    Float, Integer, String, Text,
     create_engine, event,
 )
 from sqlalchemy.orm import DeclarativeBase, Session

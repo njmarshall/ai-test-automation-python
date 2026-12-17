@@ -64,7 +64,7 @@ class TestPolicy:
         payload  = InsuranceFactory.build_policy_dict(user_id=1)
         response = insurance_client.create_policy(payload)
 
-        policy_id = (
+        (
             InsuranceValidator(response)
             .status(201)
             .has_field("id")

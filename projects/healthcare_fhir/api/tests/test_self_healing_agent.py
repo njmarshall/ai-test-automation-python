@@ -17,7 +17,7 @@ so they run fast and cost nothing.
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 import pytest
 
 from shared.agent.self_healing_agent import SelfHealingAgent, HealingResult

@@ -234,9 +234,8 @@ class TestWebhookEventRetrieval:
         a = payment_client.create_payment(
             amount=1000, merchant_id="merchant-a"
         ).json()
-        b = payment_client.create_payment(
-            amount=2000, merchant_id="merchant-b"
-        ).json()
+        # A second payment gives the filter something to exclude.
+        payment_client.create_payment(amount=2000, merchant_id="merchant-b")
 
         events_for_a = payment_client.list_webhook_events(
             payment_id=a["payment_id"]
