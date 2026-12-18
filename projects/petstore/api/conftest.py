@@ -1,4 +1,5 @@
 import pytest
+from shared.assertions.response_validator import ResponseValidator
 from shared.http.api_client import ApiClient
 from shared.dataprovider.test_data_factory import TestDataFactory
 
@@ -15,18 +16,85 @@ def api():
     client.close()
 
 
-@pytest.fixture(scope="function")
-def created_pet(api):
-    """
-    Creates a real pet before each test, yields its ID, deletes it after.
-    Replaces @BeforeMethod / @AfterMethod test data setup in TestNG.
+def _cleanup(api, paths):
+    """Best-effort delete of every path, ignoring failures. Cleanup must never fail the run."""
+    for path in paths:
+        try:
+            api.delete(path)
+        except Exception:
+            pass
 
-    Usage in a test:  def test_something(self, api, created_pet):
-    """
-    payload = TestDataFactory.random_pet_payload()
-    response = api.post("/pet", json=payload)
-    pet_id = response.json()["id"]
 
-    yield pet_id          # ← test runs here with the pet_id
+# ── Per-test cleanup lists (replace @AfterMethod cleanup in the Java tests) ──
+# A test appends what it created; teardown deletes it. A test that deletes a
+# record itself removes it from the list, so teardown has nothing left to do.
 
-    api.delete(f"/pet/{pet_id}")   # teardown — always runs even if test fails
+@pytest.fixture
+def created_pet_ids(api):
+    ids: list[int] = []
+    yield ids
+    _cleanup(api, [f"/pet/{i}" for i in ids])
+
+
+@pytest.fixture
+def created_order_ids(api):
+    ids: list[int] = []
+    yield ids
+    _cleanup(api, [f"/store/order/{i}" for i in ids])
+
+
+@pytest.fixture
+def created_usernames(api):
+    names: list[str] = []
+    yield names
+    _cleanup(api, [f"/user/{n}" for n in names])
+
+
+# ── Setup helpers (factory fixtures; mirror the private helpers in the Java tests) ──
+
+@pytest.fixture
+def create_pet(api, created_pet_ids):
+    """POSTs a new pet, asserts 200, records its id for cleanup, and returns the id. Mirrors PetTests.createPet()."""
+    def _create(name: str = "Buddy", status: str = "available") -> int:
+        response = api.post("/pet", json=TestDataFactory.pet_payload(name, status))
+        (ResponseValidator.from_response(response)
+            .status_code(200)
+            .has_field("id"))
+        pet_id = response.json()["id"]
+        created_pet_ids.append(pet_id)
+        return pet_id
+    return _create
+
+
+@pytest.fixture
+def place_order(api, created_order_ids):
+    """POSTs a new order, asserts 200 and status "placed", records its id for cleanup, and returns it.
+    Mirrors StoreTests.placeOrder()."""
+    def _place() -> int:
+        payload = TestDataFactory.random_order_payload(pet_id=TestDataFactory.random_id())
+        response = api.post("/store/order", json=payload)
+        (ResponseValidator.from_response(response)
+            .status_code(200)
+            .within_sla()
+            .has_field("id")
+            .field_equals("status", "placed"))
+        order_id = response.json()["id"]
+        created_order_ids.append(order_id)
+        return order_id
+    return _place
+
+
+@pytest.fixture
+def create_user(api, created_usernames):
+    """POSTs a new user, asserts 200, records its username for cleanup, and returns it. Mirrors UserTests.createUser()."""
+    def _create() -> str:
+        payload = TestDataFactory.user_payload()
+        response = api.post("/user", json=payload)
+        # Recorded before the checks, so a user the server did create is still deleted if a check fails
+        created_usernames.append(payload["username"])
+        (ResponseValidator.from_response(response)
+            .status_code(200)
+            .within_sla()
+            .has_field("message"))
+        return payload["username"]
+    return _create

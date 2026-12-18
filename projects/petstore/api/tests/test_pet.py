@@ -10,14 +10,21 @@ from shared.dataprovider.test_data_factory import TestDataFactory
 class TestPet:
     """
     Full CRUD tests for /pet endpoints.
-    Mirrors PetTests.java — POST / GET / PUT / DELETE + findByStatus.
+    Mirrors PetTests.java test for test: same names (snake_case), same assertions.
+    See docs/petstore-parity.md.
+
+    Each test is self-contained: it creates its own data, acts, asserts, and cleans
+    up through the created_pet_ids fixture, so tests do not depend on run order.
     """
 
-    @allure.title("POST /pet — create a new pet")
+    # ── POST /pet ─────────────────────────────────────────────────────────────
+
+    @allure.title("POST /pet with a valid payload returns 200 and the persisted pet id")
     @pytest.mark.smoke
-    @pytest.mark.petstore
-    def test_create_pet(self, api):
-        payload = TestDataFactory.random_pet_payload()
+    def test_create_pet_happy_path(self, api, created_pet_ids):
+        payload = TestDataFactory.pet_payload("Buddy", "available")
+        # The payload carries its own id, so it is recorded for cleanup before the checks run
+        created_pet_ids.append(payload["id"])
 
         response = api.post("/pet", json=payload)
 
@@ -25,42 +32,131 @@ class TestPet:
             .status_code(200)
             .within_sla()
             .has_field("id")
-            .has_field("name"))
+            .field_equals("name", payload["name"])
+            .field_equals("status", "available"))
 
-    @allure.title("GET /pet/{id} — retrieve pet by id")
-    def test_get_pet(self, api, created_pet):
-        response = api.get(f"/pet/{created_pet}")
+    @allure.title("POST /pet with all optional fields (tags, category, photoUrls) succeeds")
+    def test_create_pet_with_all_fields(self, api, created_pet_ids):
+        payload = TestDataFactory.random_pet_payload()
+        # Java does not clean this pet up; here it is deleted in teardown
+        created_pet_ids.append(payload["id"])
+
+        response = api.post("/pet", json=payload)
+
+        (ResponseValidator.from_response(response)
+            .status_code(200)
+            .has_field("id")
+            .has_field("category")
+            .has_field("tags"))
+
+    # ── GET /pet/{id} ─────────────────────────────────────────────────────────
+
+    @allure.title("GET /pet/{id} for an existing pet returns 200 with its data")
+    def test_get_pet_by_id_found(self, api, create_pet):
+        pet_id = create_pet("Buddy", "available")
+
+        response = api.get(f"/pet/{pet_id}")
 
         (ResponseValidator.from_response(response)
             .status_code(200)
             .within_sla()
-            .field_equals("id", created_pet))
+            .has_field("id")
+            .has_field("name")
+            .has_field("status"))
 
-    @allure.title("PUT /pet — update pet status to sold")
-    def test_update_pet(self, api, created_pet):
-        payload = TestDataFactory.random_pet_payload(status="sold")
-        payload["id"] = created_pet
+    @allure.title("GET /pet/{id} for a pet that was just deleted returns 404")
+    def test_get_pet_by_id_not_found(self, api, create_pet, created_pet_ids):
+        # A fixed "non-existent" id can be created by anyone on the public PetStore,
+        # so create a pet and delete it to get an id that is known to be gone.
+        deleted_pet_id = create_pet("Buddy", "available")
 
-        response = api.put("/pet", json=payload)
+        delete_response = api.delete(f"/pet/{deleted_pet_id}")
+        ResponseValidator.from_response(delete_response).status_code(200)
+
+        # Already deleted, so teardown has nothing left to clean up
+        created_pet_ids.remove(deleted_pet_id)
+
+        response = api.get(f"/pet/{deleted_pet_id}")
+
+        ResponseValidator.from_response(response).status_code(404)
+
+    @allure.title("GET /pet/{id} with a non-numeric id returns 404 on the public PetStore")
+    def test_get_pet_by_id_invalid_id(self, api):
+        response = api.get("/pet/not-a-number")
+
+        (ResponseValidator.from_response(response)
+            .status_code(404)  # ✅ PetStore returns 404 not 400
+            .within_sla())
+
+    # ── PUT /pet ──────────────────────────────────────────────────────────────
+
+    @allure.title("PUT /pet with an updated name and status returns 200 with the new values")
+    def test_update_pet_happy_path(self, api, create_pet):
+        pet_id = create_pet("Buddy", "available")
+        # Preserve the created ID so the server can locate the record
+        update_payload = {
+            "id": pet_id,
+            "name": "UpdatedBuddy",
+            "status": "pending",
+            "photoUrls": ["https://example.com/updated.jpg"],
+        }
+
+        response = api.put("/pet", json=update_payload)
 
         (ResponseValidator.from_response(response)
             .status_code(200)
-            .field_equals("status", "sold"))
+            .field_equals("name", "UpdatedBuddy")
+            .field_equals("status", "pending"))
 
-    @allure.title("DELETE /pet/{id} — delete a pet")
-    def test_delete_pet(self, api, created_pet):
-        response = api.delete(f"/pet/{created_pet}")
+    # ── DELETE /pet/{id} ──────────────────────────────────────────────────────
 
-        ResponseValidator.from_response(response).status_code(200)
+    @allure.title("DELETE /pet/{id} for an existing pet returns 200, then GET returns 404")
+    def test_delete_pet_happy_path(self, api, create_pet, created_pet_ids):
+        pet_id = create_pet("Buddy", "available")
 
-    @allure.title("GET /pet/findByStatus — parametrized by status")
+        response = api.delete(f"/pet/{pet_id}")
+
+        (ResponseValidator.from_response(response)
+            .status_code(200)
+            .within_sla())
+
+        # Confirm deletion — subsequent GET should 404
+        # Already deleted, so teardown has nothing left to clean up
+        created_pet_ids.remove(pet_id)
+
+        verify_response = api.get(f"/pet/{pet_id}")
+        ResponseValidator.from_response(verify_response).status_code(404)
+
+    @allure.title("DELETE /pet/{id} for a non-existent id returns 404 (or 200)")
+    def test_delete_pet_not_found(self, api):
+        non_existent_id = TestDataFactory.non_existent_id()
+
+        response = api.delete(f"/pet/{non_existent_id}")
+
+        status = response.status_code
+        assert status in (404, 200), (
+            f"Expected 404 or 200 for non-existent pet delete, got: {status}"
+        )
+
+    # ── GET /pet/findByStatus ─────────────────────────────────────────────────
+
+    @allure.title("GET /pet/findByStatus with each valid status returns 200")
     @pytest.mark.parametrize("status", ["available", "pending", "sold"])
-    def test_find_by_status(self, api, status):
-        """
-        Replaces @DataProvider in TestNG — runs 3 times, one per status.
-        """
+    def test_find_by_status_valid_status(self, api, status):
+        """Replaces @DataProvider in TestNG: runs 3 times, one per status."""
         response = api.get("/pet/findByStatus", params={"status": status})
 
         (ResponseValidator.from_response(response)
             .status_code(200)
+            .within_sla())
+        # Body is an array — check it's not a 4xx
+
+    @allure.title("GET /pet/findByStatus with an invalid status returns 200 on the public PetStore")
+    def test_find_by_status_invalid_status(self, api):
+        response = api.get("/pet/findByStatus", params={"status": "definitely_not_valid"})
+
+        # PetStore returns 200 with empty array for invalid status
+        # A production API should return 400
+        (ResponseValidator.from_response(response)
+            .status_code(200)    # ✅ actual PetStore behavior
             .within_sla())

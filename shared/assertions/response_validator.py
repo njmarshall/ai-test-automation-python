@@ -42,6 +42,24 @@ class ResponseValidator:
             )
         return self
 
+    def is_2xx(self) -> "ResponseValidator":
+        """Any success status (200-299). Mirrors is2xx() in ResponseValidator.java."""
+        with allure.step("Assert status code is 2xx"):
+            actual = self._response.status_code
+            assert 200 <= actual < 300, (
+                f"Expected 2xx, got {actual}\nBody: {self._response.text}"
+            )
+        return self
+
+    def content_type(self, expected: str) -> "ResponseValidator":
+        """Content-Type header contains expected. Mirrors contentType() in ResponseValidator.java."""
+        with allure.step(f"Assert Content-Type contains '{expected}'"):
+            actual = self._response.headers.get("content-type", "")
+            assert expected in actual, (
+                f"Content-Type mismatch: expected it to contain {expected!r}, got {actual!r}"
+            )
+        return self
+
     def within_sla(self) -> "ResponseValidator":
         sla = EnvConfig.RESPONSE_TIME_SLA_MS
         with allure.step(f"Assert response time < {sla}ms"):

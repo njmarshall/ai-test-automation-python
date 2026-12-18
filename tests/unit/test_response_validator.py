@@ -53,6 +53,37 @@ class TestStatusCode:
             ResponseValidator(_resp(404, json={"error": "not found"})).status_code(200)
 
 
+class TestIs2xx:
+    @pytest.mark.parametrize("status", [200, 201, 204, 299])
+    def test_success_statuses_pass(self, status):
+        ResponseValidator(_resp(status)).is_2xx()
+
+    @pytest.mark.parametrize("status", [199, 300, 404, 500])
+    def test_other_statuses_fail(self, status):
+        with pytest.raises(AssertionError, match=f"Expected 2xx, got {status}"):
+            ResponseValidator(_resp(status)).is_2xx()
+
+
+class TestContentType:
+    def test_json_content_type_passes(self):
+        # httpx sets "application/json" for a json= body
+        ResponseValidator(_resp(json={"a": 1})).content_type("application/json")
+
+    def test_header_with_charset_passes(self):
+        r = httpx.Response(200, text="{}", headers={"content-type": "application/json; charset=utf-8"}, request=_REQ)
+        ResponseValidator(r).content_type("application/json")
+
+    def test_other_content_type_fails(self):
+        r = httpx.Response(200, text="<a/>", headers={"content-type": "application/xml"}, request=_REQ)
+        with pytest.raises(AssertionError, match="Content-Type mismatch.*application/xml"):
+            ResponseValidator(r).content_type("application/json")
+
+    def test_missing_header_fails(self):
+        r = httpx.Response(200, content=b"", request=_REQ)
+        with pytest.raises(AssertionError, match="Content-Type mismatch"):
+            ResponseValidator(r).content_type("application/json")
+
+
 class TestWithinSla:
     def test_fast_response_passes(self):
         ResponseValidator(_resp(elapsed_ms=EnvConfig.RESPONSE_TIME_SLA_MS - 1)).within_sla()
