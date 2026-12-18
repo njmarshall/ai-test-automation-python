@@ -13,11 +13,13 @@
   - Two checks from main were dropped for parity: get pet and get order asserted the returned id; Java only checks
     that id exists. Listed with the other doubtful Java assertions in docs/petstore-parity.md
   - new: ResponseValidator.is_2xx() and content_type(); TestDataFactory.random_id, non_existent_id, pet_payload,
-    user_payload. 12 new unit tests
+    user_payload. 18 new unit tests (12 for the validator, 6 in the new tests/unit/test_test_data_factory.py)
   - Fail proof: 3 negative tests (one each for pet, store and user) set to expect 200 instead of 404 failed with
     "Expected status 200, got 404", then were restored
   - PetStore suite: 29 passed in 3 runs in a row, and in 2 shuffled runs (SHUFFLE_SEED=101 and 202)
-  - pytest -m unit: 634 tests (633 passed, 1 skipped); 836 tests collected overall; pyflakes clean
+  - The factory tests keep the coverage gate green: without them dataprovider fell to 87.3%, under its 90% floor,
+    because only the live PetStore tests called the new builders. Now 98.7%; overall 90.0%
+  - pytest -m unit: 640 tests (639 passed, 1 skipped); 842 tests collected overall; pyflakes clean
 - feat(weather): Open-Meteo suite with a structure drift check (first slice, offline tested)
   - Terms checked today: free API is non commercial only, under 10,000 calls a day, 5,000 an hour, 600 a minute,
     CC BY 4.0 attribution. Recorded in projects/weather/README.md; the client stops after 50 calls per run
