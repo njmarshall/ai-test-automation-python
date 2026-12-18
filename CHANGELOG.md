@@ -1,3 +1,20 @@
+## 2026-12-17
+- feat(weather): Open-Meteo suite with a structure drift check (first slice, offline tested)
+  - Terms checked today: free API is non commercial only, under 10,000 calls a day, 5,000 an hour, 600 a minute,
+    CC BY 4.0 attribution. Recorded in projects/weather/README.md; the client stops after 50 calls per run
+  - new: shared/contract/shape_diff.py. Compares the shape of two JSON documents and classifies the change as
+    identical, additive or breaking (a removed field, a retyped field, or a field that can now be null is breaking).
+    Plain code, not AI: the exact answer to "did the structure change" must not be guessed
+  - new: projects/weather: config, client (Facade, call budget, User-Agent), the forecast contract (required fields,
+    hourly steps, units, physical value ranges, equal array lengths), a stored shape snapshot
+  - Live tests (4) skip unless RUN_LIVE_WEATHER=1. They have NOT yet run against the real service: the sandbox that
+    wrote them has no network. The stored snapshot and sample are marked synthetic; scripts/record_open_meteo.py
+    records the real response and makes the drift test start asserting
+  - new: 54 unit tests across shape_diff, the contract and the client. Mutation smoke: shape_diff 11 of 11
+    killed, forecast_contract 13 of 13 killed (scripts/mutation_smoke.py now covers four modules)
+  - Coverage floor raised: contract 70 to 90 (actual 93.7). Overall 89.9
+  - pytest -m unit: 622 tests (621 passed, 1 skipped); 806 tests collected overall
+
 ## 2026-12-16
 - docs(readme): UI test line corrected to 9 tests across 3 domains (PetStore had 3 of the 12)
 - fix(insurance): all_items_have_field_value raised NameError instead of reporting the mismatch

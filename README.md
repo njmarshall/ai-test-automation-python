@@ -59,6 +59,7 @@ HealingResult — PASS or REJECTED
 | healthcare_fhir | FHIR R4 Patient, Encounter, Observation | HAPI FHIR explorer (Playwright) | 10 tests | AsyncPoller + EventSequencer |
 | insurance | Policy CRUD (JSONPlaceholder) | JSONPlaceholder docs (Playwright) | 12 tests | AsyncPoller |
 | fintech | Coinbase market data, exchange rates, spot prices | Coinbase price page (Playwright) | 15 tests | AsyncPoller + EventSequencer |
+| weather | Open-Meteo forecast and archive: contract checks, structure drift (shared/contract/shape_diff.py). Live tests need RUN_LIVE_WEATHER=1 | n/a | n/a | n/a |
 | payments | Idempotency, refunds, webhooks, async (44 tests) | — | — | AsyncPoller (6 tests) |
 | sql | Data quality: NULL, uniqueness, range, schema across 3 domains (15 tests) | — | — | — |
 

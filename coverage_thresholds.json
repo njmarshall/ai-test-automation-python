@@ -11,7 +11,7 @@
     "observability": 95,
     "reporting": 95,
     "oracle": 80,
-    "contract": 70,
+    "contract": 90,
     "agent": 88,
     "mcp": 50,
     "evaluation": 55,

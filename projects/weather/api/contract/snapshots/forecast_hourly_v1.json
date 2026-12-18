@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "source": "synthetic",
+    "recorded_on": "2026-12-17",
+    "request": {
+      "latitude": 52.52,
+      "longitude": 13.41,
+      "hourly": [
+        "temperature_2m",
+        "relative_humidity_2m",
+        "precipitation",
+        "wind_speed_10m"
+      ],
+      "forecast_days": 1
+    }
+  },
+  "shape": {
+    "$": "object",
+    "$.elevation": "number",
+    "$.generationtime_ms": "number",
+    "$.hourly": "object",
+    "$.hourly.precipitation": "array",
+    "$.hourly.precipitation[]": "number",
+    "$.hourly.relative_humidity_2m": "array",
+    "$.hourly.relative_humidity_2m[]": "number",
+    "$.hourly.temperature_2m": "array",
+    "$.hourly.temperature_2m[]": "number",
+    "$.hourly.time": "array",
+    "$.hourly.time[]": "string",
+    "$.hourly.wind_speed_10m": "array",
+    "$.hourly.wind_speed_10m[]": "number",
+    "$.hourly_units": "object",
+    "$.hourly_units.precipitation": "string",
+    "$.hourly_units.relative_humidity_2m": "string",
+    "$.hourly_units.temperature_2m": "string",
+    "$.hourly_units.time": "string",
+    "$.hourly_units.wind_speed_10m": "string",
+    "$.latitude": "number",
+    "$.longitude": "number",
+    "$.timezone": "string",
+    "$.timezone_abbreviation": "string",
+    "$.utc_offset_seconds": "number"
+  }
+}

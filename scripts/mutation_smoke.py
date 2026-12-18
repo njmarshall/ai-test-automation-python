@@ -13,6 +13,8 @@ First run (December 8, 2026): 12 of 15 killed. The 3 survivors were real gaps
 (keyword arguments ignored, status_in not watched, any .raises() counted);
 three tests were added and the score is now 15 of 15.
 
+Shape diff and the weather contract were added December 17, 2026.
+
 DataGuard (December 11, 2026): 17 of 18 killed on the first run. The survivor
 was an equivalent mutant (removing the bool shortcut in parse_bool changes no
 behaviour, since str(True) is "True"), so it is left out of the list below.
@@ -70,11 +72,44 @@ DATA_GUARD_MUTANTS = [
  ("Excel row number off by one",              'excel_row = index + 2', 'excel_row = index + 1'),
 ]
 
+SHAPE_DIFF_MUTANTS = [
+ ("bool counted as number",                   'if isinstance(value, bool):\n        return "boolean"', 'if False:\n        return "boolean"'),
+ ("array elements not collected",             '_collect(into, f"{path}[]", item)', 'pass'),
+ ("object children not collected",            '_collect(into, f"{path}.{key}", child)', 'pass'),
+ ("new fields not reported",                  'if before is None:', 'if False:'),
+ ("removed fields not reported",              'elif after is None:', 'elif False:'),
+ ("widened and narrowed swapped",             'kind = "widened" if b < a else "narrowed" if a < b else "changed"', 'kind = "narrowed" if b < a else "widened" if a < b else "changed"'),
+ ("widened not breaking",                     'BREAKING_KINDS = ("removed", "widened", "changed")', 'BREAKING_KINDS = ("removed", "changed")'),
+ ("changed not breaking",                     'BREAKING_KINDS = ("removed", "widened", "changed")', 'BREAKING_KINDS = ("removed", "widened")'),
+ ("removed not breaking",                     'BREAKING_KINDS = ("removed", "widened", "changed")', 'BREAKING_KINDS = ("widened", "changed")'),
+ ("additive change reported as identical",    'return "additive" if self.changes else "identical"', 'return "identical"'),
+ ("breaking verdict never given",             'if self.breaking:\n            return "breaking"', 'if False:\n            return "breaking"'),
+]
+
+FORECAST_CONTRACT_MUTANTS = [
+ ("top level field never required",           'if key not in body:', 'if False:'),
+ ("top level type not checked",               'elif type_name(body[key]) != expected:', 'elif False:'),
+ ("coordinates may move anywhere",            '_GRID_TOLERANCE_DEGREES = 0.25', '_GRID_TOLERANCE_DEGREES = 900.0'),
+ ("time gaps allowed",                        'if later - earlier != timedelta(hours=1):', 'if False:'),
+ ("array length not compared to time",        'if len(values) != length:', 'if False:'),
+ ("unit not compared",                        'if expected_unit is not None and unit != expected_unit:', 'if False:'),
+ ("all null arrays allowed",                  'if values and not numbers:', 'if False:'),
+ ("value ranges not enforced",                'outside = [v for v in numbers if not low <= v <= high]', 'outside = []'),
+ ("lower limit excluded",                     'if not low <= v <= high]', 'if not low < v <= high]'),
+ ("upper limit excluded",                     'if not low <= v <= high]', 'if not low <= v < high]'),
+ ("missing unit entry allowed",               'if name not in units:', 'if False:'),
+ ("non numbers allowed",                      'if wrong:', 'if False:'),
+ ("bad time format allowed",                  'bad = [t for t in times if not (isinstance(t, str) and _TIME_PATTERN.match(t))]', 'bad = []'),
+]
+
 SUITES = [
     ("shared/agent/healing_policy.py", ["tests/unit/test_healing_policy.py"], HEALING_POLICY_MUTANTS),
     ("shared/guardrails/data_guard.py",
      ["tests/unit/test_data_guard.py", "tests/unit/test_test_data_agent.py", "tests/unit/test_claude_proposer.py"],
      DATA_GUARD_MUTANTS),
+    ("shared/contract/shape_diff.py", ["tests/unit/test_shape_diff.py"], SHAPE_DIFF_MUTANTS),
+    ("projects/weather/api/contract/forecast_contract.py",
+     ["tests/unit/test_weather_contract.py"], FORECAST_CONTRACT_MUTANTS),
 ]
 
 
