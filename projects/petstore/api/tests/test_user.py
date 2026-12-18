@@ -142,6 +142,7 @@ class TestUser:
             .within_sla())
 
         # Confirm deletion — GET should now return 404
+        # Public PetStore returned 404 on the GET right after delete in 3 of 3 runs (2026.11.20)
         verify = api.get(f"/user/{created_username}")
         ResponseValidator.from_response(verify).status_code(404)
 
