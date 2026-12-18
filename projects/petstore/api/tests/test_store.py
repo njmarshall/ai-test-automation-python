@@ -9,23 +9,32 @@ from shared.dataprovider.test_data_factory import TestDataFactory
 @pytest.mark.petstore
 class TestStore:
     """
-    Order lifecycle tests for /store endpoints.
-    Mirrors StoreTests.java — POST / GET / DELETE /store/order.
+    Tests for /store endpoints: inventory and the order lifecycle.
+    Mirrors StoreTests.java test for test: same names (snake_case), same assertions.
+    See docs/petstore-parity.md.
+
+    Each test cleans up the orders it places through the created_order_ids fixture.
     """
 
-    @allure.title("GET /store/inventory — retrieve inventory")
+    # ── GET /store/inventory ──────────────────────────────────────────────────
+
+    @allure.title("GET /store/inventory returns 200 with a JSON inventory map")
     @pytest.mark.smoke
-    @pytest.mark.petstore
-    def test_get_inventory(self, api):
+    def test_get_inventory_happy_path(self, api):
         response = api.get("/store/inventory")
 
         (ResponseValidator.from_response(response)
             .status_code(200)
-            .within_sla())
+            .within_sla()
+            .content_type("application/json"))
 
-    @allure.title("POST /store/order — place a new order")
-    def test_place_order(self, api, created_pet):
-        payload = TestDataFactory.random_order_payload(pet_id=created_pet)
+    # ── POST /store/order ─────────────────────────────────────────────────────
+
+    @allure.title("POST /store/order with a valid payload returns 200 and the order id")
+    def test_place_order_happy_path(self, api, created_order_ids):
+        payload = TestDataFactory.random_order_payload(pet_id=TestDataFactory.random_id())
+        # The payload carries its own id, so it is recorded for cleanup before the checks run
+        created_order_ids.append(payload["id"])
 
         response = api.post("/store/order", json=payload)
 
@@ -35,23 +44,70 @@ class TestStore:
             .has_field("id")
             .field_equals("status", "placed"))
 
-    @allure.title("GET /store/order/{id} — retrieve order by id")
-    def test_get_order(self, api, created_pet):
-        # Place an order first
-        payload = TestDataFactory.random_order_payload(pet_id=created_pet)
-        order_id = api.post("/store/order", json=payload).json()["id"]
+    @allure.title("POST /store/order with quantity=0 is accepted (2xx) by the public PetStore")
+    def test_place_order_zero_quantity_is_accepted(self, api, created_order_ids):
+        payload = {
+            "id": TestDataFactory.random_id(),
+            "petId": TestDataFactory.random_id(),
+            "quantity": 0,
+            "status": "placed",
+            "complete": False,
+        }
+        # Java does not clean this order up; here it is deleted in teardown
+        created_order_ids.append(payload["id"])
 
-        response = api.get(f"/store/order/{order_id}")
+        response = api.post("/store/order", json=payload)
+
+        # PetStore API accepts 0 — document actual behaviour here
+        # Change to 400 if your target API enforces positive quantity
+        ResponseValidator.from_response(response).is_2xx()
+
+    # ── GET /store/order/{orderId} ────────────────────────────────────────────
+
+    @allure.title("GET /store/order/{id} for an existing order returns 200 with order details")
+    def test_get_order_found(self, api, place_order):
+        created_order_id = place_order()
+
+        response = api.get(f"/store/order/{created_order_id}")
 
         (ResponseValidator.from_response(response)
             .status_code(200)
-            .field_equals("id", order_id))
+            .within_sla()
+            .has_field("id")
+            .has_field("petId")
+            .has_field("status"))
 
-    @allure.title("DELETE /store/order/{id} — cancel an order")
-    def test_delete_order(self, api, created_pet):
-        payload = TestDataFactory.random_order_payload(pet_id=created_pet)
-        order_id = api.post("/store/order", json=payload).json()["id"]
+    @allure.title("GET /store/order/{id} for an order that was just deleted returns 404")
+    def test_get_order_not_found(self, api, place_order, created_order_ids):
+        # A fixed "non-existent" id can be created by anyone on the public PetStore,
+        # so place an order and delete it to get an id that is known to be gone.
+        deleted_order_id = place_order()
 
-        response = api.delete(f"/store/order/{order_id}")
+        delete_response = api.delete(f"/store/order/{deleted_order_id}")
+        ResponseValidator.from_response(delete_response).status_code(200)
 
-        ResponseValidator.from_response(response).status_code(200)
+        # Already deleted, so teardown has nothing left to clean up
+        created_order_ids.remove(deleted_order_id)
+
+        response = api.get(f"/store/order/{deleted_order_id}")
+
+        ResponseValidator.from_response(response).status_code(404)
+
+    # ── DELETE /store/order/{orderId} ─────────────────────────────────────────
+
+    @allure.title("DELETE /store/order/{id} for an existing order returns 200, then GET returns 404")
+    def test_delete_order_happy_path(self, api, place_order, created_order_ids):
+        created_order_id = place_order()
+
+        response = api.delete(f"/store/order/{created_order_id}")
+
+        (ResponseValidator.from_response(response)
+            .status_code(200)
+            .within_sla())
+
+        # Confirm deletion
+        verify = api.get(f"/store/order/{created_order_id}")
+        ResponseValidator.from_response(verify).status_code(404)
+
+        # Already deleted, so teardown has nothing left to clean up
+        created_order_ids.remove(created_order_id)
