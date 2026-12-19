@@ -116,3 +116,47 @@ jobs:
 
           $(cat reports/triage.md 2>/dev/null)"
           fi
+
+  # Open-Meteo is an outside service with no uptime promise. These live tests run in their
+  # own job so an outage there never turns the main nightly check red or opens an issue.
+  # A failure is classified by the Triage Agent in the run summary (outage = environment).
+  weather-live:
+    name: Weather live tests (non blocking)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    continue-on-error: true
+    env:
+      RUN_LIVE_WEATHER: '1'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run weather live tests
+        run: |
+          mkdir -p reports
+          pytest projects/weather -m weather \
+            --junitxml=reports/weather-live.xml \
+            --timeout=30 -q --tb=short --no-header
+
+      - name: Triage failures
+        if: failure()
+        run: |
+          python -m shared.agent.triage_agent reports/weather-live.xml | tee reports/weather-triage.md
+          cat reports/weather-triage.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4.6.0
+        with:
+          name: junit-weather-live
+          path: reports/

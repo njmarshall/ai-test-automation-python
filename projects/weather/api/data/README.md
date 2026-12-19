@@ -1,10 +1,11 @@
 # Weather fixtures
 
-forecast_sample.json starts as a HAND MADE sample from Open-Meteo's published response layout. Its numbers are invented.
-It exists so the contract checks and unit tests run offline.
+forecast_sample.json is a REAL response recorded from Open-Meteo on 2026-12-18 (Berlin, one day of hourly data).
+It lets the contract checks and unit tests run offline. Weather values change every day, so tests check
+structure, units and physical ranges, never exact numbers.
 
-To replace it with a real recorded response, run on a machine with internet access:
+To record a fresh one, run on a machine with internet access:
 
     python scripts/record_open_meteo.py
 
-That overwrites forecast_sample.json with a real response and the stored snapshot with source "recorded".
+That overwrites forecast_sample.json and the stored snapshot (source "recorded"). Review the diff before committing.

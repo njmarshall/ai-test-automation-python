@@ -18,9 +18,11 @@ Live (calls the real service, a handful of requests): `RUN_LIVE_WEATHER=1 pytest
 
 ## Honest status
 
-The suite was written without network access. The unit tests pass offline. The live tests have not yet run
-against the real service, and the stored snapshot is `synthetic` until `python scripts/record_open_meteo.py`
-records the real shape. Until then the live drift test skips on purpose.
+The suite was written offline, then verified against the real service on December 18, 2026: the 4 live tests
+passed, and the stored sample and shape snapshot are now `recorded` from a real response (Berlin, one day of
+hourly data). That is one run, not a track record. Open-Meteo gives no uptime promise, so the live tests run
+nightly in a separate job that never fails the main nightly check. An outage shows up as an environment
+failure in the triage summary, not as a bug in this suite. The offline unit tests are the main proof of quality.
 
 ## Terms
 
