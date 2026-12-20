@@ -18,7 +18,7 @@ class TestUser:
 
     # ── POST /user ────────────────────────────────────────────────────────────
 
-    @allure.title("POST /user with a valid payload returns 200")
+    @allure.title("POST /user with a valid payload returns 200 and the created user id as the message")
     def test_create_user_happy_path(self, api, created_usernames):
         payload = TestDataFactory.user_payload()
         created_usernames.append(payload["username"])
@@ -28,7 +28,8 @@ class TestUser:
         (ResponseValidator.from_response(response)
             .status_code(200)
             .within_sla()
-            .has_field("message"))   # PetStore returns {"code":200,"message":"<userId>"}
+            # PetStore returns {"code":200,"type":"unknown","message":"<id from the payload>"}
+            .field_equals("message", str(payload["id"])))
 
     @allure.title("POST /user/createWithArray with a list of users returns 200")
     def test_create_users_with_array_happy_path(self, api, created_usernames):
@@ -82,11 +83,16 @@ class TestUser:
 
     # ── PUT /user/{username} ──────────────────────────────────────────────────
 
-    @allure.title("PUT /user/{username} with updated fields returns 200")
-    def test_update_user_happy_path(self, api, create_user):
-        created_username = create_user()
+    @allure.title("PUT /user/{username} with updated fields returns 200 and saves the new values")
+    def test_update_user_happy_path(self, api, create_user_record):
+        created = create_user_record()
+        created_username = created["username"]
+        # Keep the same id and username so the server updates this record.
+        # Public PetStore (2026.12.18): a PUT with a different id returns 200 but the
+        # GET by username still shows the old values, so the id must be kept.
+        # Reported upstream: https://github.com/swagger-api/swagger-petstore/issues/263
         updated_payload = TestDataFactory.user_payload()
-        # Keep same username so the server can locate the record
+        updated_payload["id"] = created["id"]
         updated_payload["username"] = created_username
         updated_payload["firstName"] = "UpdatedFirst"
 
@@ -95,6 +101,17 @@ class TestUser:
         (ResponseValidator.from_response(response)
             .status_code(200)
             .within_sla())
+
+        # Read the record back to prove the update was saved
+        saved = api.get(f"/user/{created_username}")
+
+        (ResponseValidator.from_response(saved)
+            .status_code(200)
+            .field_equals("id", updated_payload["id"])
+            .field_equals("username", created_username)
+            .field_equals("firstName", "UpdatedFirst")
+            .field_equals("lastName", updated_payload["lastName"])
+            .field_equals("email", updated_payload["email"]))
 
     # ── GET /user/login ───────────────────────────────────────────────────────
 

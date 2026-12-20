@@ -1,3 +1,26 @@
+## 2026-12-19
+- test(petstore): strong PetStore assertions, the same as Java PR #44 (Java tracker row 40) (#3)
+  - The doubtful assertions copied from Java in the parity change are now fixed in both repos. docs/petstore-parity.md
+    lists each one, before and now
+  - get pet by id and get order: the id is the one created, plus pet name "Buddy" and status "available", order status
+    "placed". This restores the two id checks dropped for parity on 2026-12-17
+  - delete pet not found: create a pet, delete it (200), delete it again and expect exactly 404. It no longer uses the
+    fixed non_existent_id(), which anyone on the public PetStore can create
+  - update pet and update user: GET the record after the PUT and check the saved fields (pet: id, name, status,
+    photoUrls; user: id, username, firstName, lastName, email)
+  - update user sends the created user's id. With a different id PetStore returns 200, creates a second user and the
+    GET still shows the old values (swagger-api/swagger-petstore#263). new conftest fixture create_user_record
+    returns the payload; create_user is built on it
+  - create user: message equals the payload id as a string. Invalid status: 200 and an empty list. The titles of the
+    invalid id and invalid status tests now say what they assert (404 and 200)
+  - field_equals not changed. Java needed numbers compared by value (445456L vs the Integer JsonPath returns); Python's
+    json gives int for every id and == compares by value. Java's 6 fieldEquals unit cases give the same result here
+  - Fail proof: 14 breaks across the 7 strengthened tests (each expected value changed once, plus the update user PUT
+    with a different id) all failed with the expected message, then were restored
+  - PetStore suite: 29 passed in 3 runs in a row, and in 2 shuffled runs (SHUFFLE_SEED=303 and 404)
+  - pytest -m unit: 640 tests (639 passed, 1 skipped); 842 tests collected overall; coverage gate passes (shared/ is
+    not changed, overall 90.0%); pyflakes clean
+
 ## 2026-12-17
 - test(petstore): parity with the Java PetTests, StoreTests and UserTests (11 tests to 29)
   - Step 2 of the 2026-12-15 plan (retiring the PetStore code and CI jobs) is cancelled. PetStore stays as a

@@ -85,9 +85,10 @@ def place_order(api, created_order_ids):
 
 
 @pytest.fixture
-def create_user(api, created_usernames):
-    """POSTs a new user, asserts 200, records its username for cleanup, and returns it. Mirrors UserTests.createUser()."""
-    def _create() -> str:
+def create_user_record(api, created_usernames):
+    """POSTs a new user, asserts 200, records its username for cleanup, and returns the payload sent.
+    Mirrors UserTests.createUserRecord()."""
+    def _create() -> dict:
         payload = TestDataFactory.user_payload()
         response = api.post("/user", json=payload)
         # Recorded before the checks, so a user the server did create is still deleted if a check fails
@@ -96,5 +97,13 @@ def create_user(api, created_usernames):
             .status_code(200)
             .within_sla()
             .has_field("message"))
-        return payload["username"]
+        return payload
+    return _create
+
+
+@pytest.fixture
+def create_user(create_user_record):
+    """POSTs a new user, asserts 200, records its username for cleanup, and returns it. Mirrors UserTests.createUser()."""
+    def _create() -> str:
+        return create_user_record()["username"]
     return _create

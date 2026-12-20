@@ -73,9 +73,9 @@ class TestStore:
         (ResponseValidator.from_response(response)
             .status_code(200)
             .within_sla()
-            .has_field("id")
+            .field_equals("id", created_order_id)
             .has_field("petId")
-            .has_field("status"))
+            .field_equals("status", "placed"))
 
     @allure.title("GET /store/order/{id} for an order that was just deleted returns 404")
     def test_get_order_not_found(self, api, place_order, created_order_ids):

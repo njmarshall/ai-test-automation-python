@@ -60,9 +60,9 @@ class TestPet:
         (ResponseValidator.from_response(response)
             .status_code(200)
             .within_sla()
-            .has_field("id")
-            .has_field("name")
-            .has_field("status"))
+            .field_equals("id", pet_id)
+            .field_equals("name", "Buddy")
+            .field_equals("status", "available"))
 
     @allure.title("GET /pet/{id} for a pet that was just deleted returns 404")
     def test_get_pet_by_id_not_found(self, api, create_pet, created_pet_ids):
@@ -81,16 +81,17 @@ class TestPet:
         ResponseValidator.from_response(response).status_code(404)
 
     @allure.title("GET /pet/{id} with a non-numeric id returns 404 on the public PetStore")
+    @allure.description("Documents actual behavior; a real API should return 400.")
     def test_get_pet_by_id_invalid_id(self, api):
         response = api.get("/pet/not-a-number")
 
         (ResponseValidator.from_response(response)
-            .status_code(404)  # ✅ PetStore returns 404 not 400
+            .status_code(404)  # ✅ actual PetStore behavior: 404, not 400
             .within_sla())
 
     # ── PUT /pet ──────────────────────────────────────────────────────────────
 
-    @allure.title("PUT /pet with an updated name and status returns 200 with the new values")
+    @allure.title("PUT /pet with an updated name and status returns 200 and saves the new values")
     def test_update_pet_happy_path(self, api, create_pet):
         pet_id = create_pet("Buddy", "available")
         # Preserve the created ID so the server can locate the record
@@ -105,8 +106,19 @@ class TestPet:
 
         (ResponseValidator.from_response(response)
             .status_code(200)
+            .field_equals("id", pet_id)
             .field_equals("name", "UpdatedBuddy")
             .field_equals("status", "pending"))
+
+        # The PUT echoes its input, so read the record back to prove it was saved
+        saved = api.get(f"/pet/{pet_id}")
+
+        (ResponseValidator.from_response(saved)
+            .status_code(200)
+            .field_equals("id", pet_id)
+            .field_equals("name", "UpdatedBuddy")
+            .field_equals("status", "pending")
+            .field_equals("photoUrls", ["https://example.com/updated.jpg"]))
 
     # ── DELETE /pet/{id} ──────────────────────────────────────────────────────
 
@@ -127,16 +139,21 @@ class TestPet:
         verify_response = api.get(f"/pet/{pet_id}")
         ResponseValidator.from_response(verify_response).status_code(404)
 
-    @allure.title("DELETE /pet/{id} for a non-existent id returns 404 (or 200)")
-    def test_delete_pet_not_found(self, api):
-        non_existent_id = TestDataFactory.non_existent_id()
+    @allure.title("DELETE /pet/{id} for a pet that was just deleted returns 404")
+    def test_delete_pet_not_found(self, api, create_pet, created_pet_ids):
+        # A fixed "non-existent" id can be created by anyone on the public PetStore,
+        # so create a pet and delete it to get an id that is known to be gone.
+        deleted_pet_id = create_pet("Buddy", "available")
 
-        response = api.delete(f"/pet/{non_existent_id}")
+        delete_response = api.delete(f"/pet/{deleted_pet_id}")
+        ResponseValidator.from_response(delete_response).status_code(200)
 
-        status = response.status_code
-        assert status in (404, 200), (
-            f"Expected 404 or 200 for non-existent pet delete, got: {status}"
-        )
+        # Already deleted, so teardown has nothing left to clean up
+        created_pet_ids.remove(deleted_pet_id)
+
+        response = api.delete(f"/pet/{deleted_pet_id}")
+
+        ResponseValidator.from_response(response).status_code(404)
 
     # ── GET /pet/findByStatus ─────────────────────────────────────────────────
 
@@ -151,7 +168,8 @@ class TestPet:
             .within_sla())
         # Body is an array — check it's not a 4xx
 
-    @allure.title("GET /pet/findByStatus with an invalid status returns 200 on the public PetStore")
+    @allure.title("GET /pet/findByStatus with an invalid status returns 200 and an empty list on the public PetStore")
+    @allure.description("Documents actual behavior; a real API should return 400.")
     def test_find_by_status_invalid_status(self, api):
         response = api.get("/pet/findByStatus", params={"status": "definitely_not_valid"})
 
@@ -160,3 +178,5 @@ class TestPet:
         (ResponseValidator.from_response(response)
             .status_code(200)    # ✅ actual PetStore behavior
             .within_sla())
+        body = response.json()
+        assert body == [], f"Expected an empty list, got: {str(body)[:200]}"  # ✅ actual PetStore behavior: body is []
