@@ -82,14 +82,14 @@ These change cleanup and test data only, never an assertion.
   stricter.
 - **Two checks from `main` were dropped for parity, then restored.** The old `test_get_pet`
   and `test_get_order` asserted the returned id. They were dropped to match Java, which
-  only checked that `id` exists. Java PR #44 and this repo's follow-up now assert the id
+  only checked that `id` exists. Java PR #44 and Python PR #3 now assert the id
   in both repos. See the next section.
 
 ## Doubtful assertions: fixed in both repos
 
 These Java assertions were copied as they were in the parity change. They are now
-fixed in both repos with the same assertions: Java PR #44 (tracker row 40) and the
-Python PR `test/petstore-strong-assertions`.
+fixed in both repos with the same assertions: Java PR #44 (tracker row 40) and Python
+PR #3.
 
 | Test | Before | Now (both repos) |
 |---|---|---|

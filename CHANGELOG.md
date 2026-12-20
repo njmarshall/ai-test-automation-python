@@ -1,5 +1,5 @@
 ## 2026-12-19
-- test(petstore): strong PetStore assertions, the same as Java PR #44 (Java tracker row 40)
+- test(petstore): strong PetStore assertions, the same as Java PR #44 (Java tracker row 40) (#3)
   - The doubtful assertions copied from Java in the parity change are now fixed in both repos. docs/petstore-parity.md
     lists each one, before and now
   - get pet by id and get order: the id is the one created, plus pet name "Buddy" and status "available", order status
