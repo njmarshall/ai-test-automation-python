@@ -1,3 +1,23 @@
+## 2026-12-21
+- test(petstore): known upstream issue test for swagger-api/swagger-petstore#263, the same as the Java
+  updateUser_differentId_knownIssue263
+  - new shared/testing/known_issue.py: xfail_if_upstream(bug_seen, issue_url, expected, actual, scope) calls
+    pytest.xfail with "upstream <issue_url>: expected <expected>, actual <actual>. Scope: <scope>". A non-https link
+    or a blank field raises ValueError, also when the bug is not seen. 42 unit tests in tests/unit/test_known_issue.py.
+    New coverage floor testing: 100 (measured 100%)
+  - new test_update_user_different_id_known_issue_263: create a user, PUT the same username with firstName
+    "UpdatedFirst" and id + 1, then GET. Xfails only on the bug signature (PUT 200 and GET still shows the old
+    firstName); otherwise it asserts PUT 400 or GET firstName "UpdatedFirst". test_update_user_happy_path not changed
+  - Public PetStore (2026-12-21): the test xfailed with the reason above. Fail proof: with the xfail call bypassed,
+    the test failed with "Expected PUT 400 or GET firstName 'UpdatedFirst', but PUT returned 200, GET returned 200
+    with firstName 'Michael'", then was restored
+  - PetStore suite: 30 tests (29 passed, 1 xfailed). pytest -m unit: 684 tests (683 passed, 1 skipped); 887 tests
+    collected overall; coverage gate passes (overall 90.1%)
+  - README: new Known issues section. This puts PetStore back in the README for this one section; the rest of the
+    2026-12-15 decision to keep PetStore out of public documents is unchanged
+  - docs/petstore-parity.md: 30 Java, 30 Python; the new test is listed with the Java test, and the xfail, scope and
+    cleanup differences are documented
+
 ## 2026-12-19
 - test(petstore): strong PetStore assertions, the same as Java PR #44 (Java tracker row 40) (#3)
   - The doubtful assertions copied from Java in the parity change are now fixed in both repos. docs/petstore-parity.md

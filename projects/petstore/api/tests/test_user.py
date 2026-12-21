@@ -2,6 +2,7 @@ import allure
 import pytest
 from shared.assertions.response_validator import ResponseValidator
 from shared.dataprovider.test_data_factory import TestDataFactory
+from shared.testing.known_issue import xfail_if_upstream
 
 
 @allure.feature("PetStore")
@@ -112,6 +113,44 @@ class TestUser:
             .field_equals("firstName", "UpdatedFirst")
             .field_equals("lastName", updated_payload["lastName"])
             .field_equals("email", updated_payload["email"]))
+
+    @allure.title("PUT /user/{username} with a different id either saves the update or returns 400 "
+                  "(xfails on known upstream issue #263)")
+    @allure.issue("https://github.com/swagger-api/swagger-petstore/issues/263", "swagger-petstore#263")
+    def test_update_user_different_id_known_issue_263(self, api, create_user_record, created_usernames):
+        created = create_user_record()
+        created_username = created["username"]
+        old_first_name = created["firstName"]
+        different_id = created["id"] + 1
+
+        updated_payload = TestDataFactory.user_payload()
+        updated_payload["id"] = different_id
+        updated_payload["username"] = created_username
+        updated_payload["firstName"] = "UpdatedFirst"
+        # With bug #263 the PUT creates a second user under the same username, so teardown
+        # deletes this username twice (cleanup ignores the 404 when there is only one).
+        created_usernames.append(created_username)
+
+        put = api.put(f"/user/{created_username}", json=updated_payload)
+        saved = api.get(f"/user/{created_username}")
+
+        saved_first_name = saved.json().get("firstName") if saved.status_code == 200 else None
+
+        # Bug signature: the PUT reports success but the record was not changed.
+        bug_seen = put.status_code == 200 and old_first_name is not None and saved_first_name == old_first_name
+        xfail_if_upstream(bug_seen,
+                          "https://github.com/swagger-api/swagger-petstore/issues/263",
+                          "the update saved or a 400",
+                          "200 but GET shows the old firstName",
+                          "swagger-petstore public site")
+
+        # Correct behavior: reject the mismatched id, or save the update.
+        rejected = put.status_code == 400
+        update_saved = saved_first_name == "UpdatedFirst"
+        assert rejected or update_saved, (
+            f"Expected PUT 400 or GET firstName 'UpdatedFirst', but PUT returned {put.status_code}, "
+            f"GET returned {saved.status_code} with firstName {saved_first_name!r} "
+            f"(created firstName {old_first_name!r})")
 
     # ── GET /user/login ───────────────────────────────────────────────────────
 
