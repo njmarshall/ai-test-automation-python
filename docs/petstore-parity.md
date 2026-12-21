@@ -2,9 +2,9 @@
 
 Source of truth: `PetTests`, `StoreTests` and `UserTests` on `main` of the Java repo
 (`ai-test-automation`, `api/src/test/java/com/aitesting/petstore/api/`).
-Java has 29 tests: Pet 12 (`findByStatus_validStatus` runs 3 statuses), Store 6, User 11.
+Java has 30 tests: Pet 12 (`findByStatus_validStatus` runs 3 statuses), Store 6, User 12.
 
-Why: PetStore is a cross-framework benchmark. The same 29 tests run against the same
+Why: PetStore is a cross-framework benchmark. The same 30 tests run against the same
 public API in both frameworks, so a failure in one framework only points to the
 framework, and a failure in both points to the API.
 
@@ -42,7 +42,7 @@ behavior instead of the spec, Python does the same and keeps the Java comment.
 | `getOrder_notFound` | `test_get_order_not_found` | new |
 | `deleteOrder_happyPath` | `test_delete_order_happy_path` | renamed from `test_delete_order` |
 
-## User (11)
+## User (12)
 
 | Java test | Python test | Before |
 |---|---|---|
@@ -52,14 +52,16 @@ behavior instead of the spec, Python does the same and keeps the Java comment.
 | `getUserByUsername_found` | `test_get_user_by_username_found` | new |
 | `getUserByUsername_notFound` | `test_get_user_by_username_not_found` | new |
 | `updateUser_happyPath` | `test_update_user_happy_path` | new |
+| `updateUser_differentId_knownIssue263` | `test_update_user_different_id_known_issue_263` | new (added after the parity change, with the Java test) |
 | `login_validCredentials` | `test_login_valid_credentials` | new |
 | `login_missingCredentials_returns200` | `test_login_missing_credentials_returns200` | new |
 | `logout_happyPath` | `test_logout_happy_path` | new |
 | `deleteUser_happyPath` | `test_delete_user_happy_path` | new |
 | `deleteUser_notFound` | `test_delete_user_not_found` | new |
 
-Totals: 29 Java, 29 Python. 11 existed before in some form (8 functions, one of them
-parametrized 3 ways), 18 are new.
+Totals: 30 Java, 30 Python. 11 existed before in some form (8 functions, one of them
+parametrized 3 ways), 18 came with the parity change, and 1 (the known issue #263 test)
+was added later in both repos.
 
 ## Where Python differs from Java on purpose
 
@@ -74,6 +76,17 @@ These change cleanup and test data only, never an assertion.
 - **Usernames get a random number.** Java builds the username from first and last name
   only. The public PetStore is shared, so a plain `janesmith` can already exist, and
   teardown would delete someone else's user.
+
+- **Known issue #263 xfails instead of skipping.** Java's `KnownIssue.skipIfUpstream`
+  throws `SkipException`; Python's `xfail_if_upstream` calls `pytest.xfail` with the same
+  reason format and the same argument checks. In pytest, xfail is the result for "this
+  ran and hit a known bug"; a skip would read as "did not run".
+- **Known issue #263 scope.** Java's scope is `swagger-petstore 1.0.9 (Docker) and the
+  public site`, because its gate runs against a pinned Docker image. Python runs PetStore
+  only against the public site, so its scope is `swagger-petstore public site`.
+- **Known issue #263 cleanup.** With the bug, the PUT creates a second user under the same
+  username. Python deletes that username twice in teardown (the 404 on the second delete
+  is ignored when there is only one record).
 
 ## Known differences not changed here
 

@@ -77,6 +77,22 @@ HealingResult — PASS or REJECTED
 
 ---
 
+## Known issues
+
+Some tests hit bugs in servers we do not own. The convention, in `shared` [`xfail_if_upstream`](shared/testing/known_issue.py) (the same rule as `KnownIssue.skipIfUpstream` in the Java repo):
+
+* Xfail only when the test has seen the exact bug signature. Otherwise the test asserts the correct behavior, and any other result fails.
+* Every xfail needs a cause label (`upstream`), an issue link, expected vs actual, and scope. The reason reads `upstream <issue link>: expected <expected>, actual <actual>. Scope: <scope>`; a non-https link or a blank field raises `ValueError`, also when the bug is not seen.
+* Never a bare `pytest.skip` or `@pytest.mark.skip`: a test that does not run cannot show that the bug was fixed.
+
+| Test | Issue | Bug signature | Xfailed in |
+|---|---|---|---|
+| `test_user.py::TestUser::test_update_user_different_id_known_issue_263` | [swagger-petstore#263](https://github.com/swagger-api/swagger-petstore/issues/263) | `PUT /user/{username}` with a different `id` in the body returns 200, but the `GET` still shows the old `firstName` | PetStore API Tests (public site) |
+
+When the bug is fixed on the public site, the test passes instead of xfailing, which shows the fix. Xfailed by design: 1 test in PetStore API Tests (29 passed, 1 xfailed).
+
+---
+
 ## Async Polling Patterns
 
 Reusable `AsyncPoller` and `EventSequencer` in `shared/async/` — built from real production experience:
@@ -121,6 +137,7 @@ shared/
 ├── assertions/    ← Fluent Interface validators
 ├── jira/          ← JiraNotifier Facade (Phase 6 audit trail)
 ├── reporting/     ← SelfHealReport builder (Phase 6 Allure output)
+├── testing/       ← xfail_if_upstream: known upstream bugs (see Known issues)
 └── dataprovider/  ← Factory pattern test data
 ```
 

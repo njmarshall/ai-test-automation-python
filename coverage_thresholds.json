@@ -16,7 +16,8 @@
     "mcp": 50,
     "evaluation": 55,
     "assertions": 95,
-    "http": 60
+    "http": 60,
+    "testing": 100
   },
   "excluded": {
     "performance": "Load scripts (Locust, k6 driver) run in the k6 and performance jobs, not under pytest."
