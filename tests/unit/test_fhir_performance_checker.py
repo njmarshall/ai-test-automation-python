@@ -113,3 +113,26 @@ def test_create_returns_the_new_resource_id_so_read_needs_no_second_create():
 
 def test_no_resource_id_without_a_response():
     assert FhirPerformanceChecker(base_url=_dead_url()).measure_create_patient().resource_id is None
+
+
+def test_performance_sla_configuration():
+    """The SLA defaults. No HTTP calls, so this stays in the blocking gate."""
+    sla = FhirSLA()
+    assert sla.create_ms == 4000
+    assert sla.read_ms   == 2000
+    assert sla.delete_ms == 2000
+    assert sla.p95_ms    == 5000
+    assert sla.error_rate_pct == 1.0
+
+
+class TestGithubWarning:
+    def test_has_the_measured_ms_and_the_limit(self):
+        r = PerformanceResult("POST /Patient", 5123.4, 201, False, 4000)
+        assert r.github_warning() == "::warning title=FHIR latency::POST /Patient took 5123 ms, limit 4000 ms"
+
+    def test_no_response_keeps_the_cause_on_one_line(self):
+        r = PerformanceResult("GET /Patient/{id}", 5001, None, False, 2000, error="ReadTimeout: 100%\nslow")
+        assert r.github_warning() == (
+            "::warning title=FHIR latency::GET /Patient/{id} took 5001 ms, limit 2000 ms "
+            "(no response: ReadTimeout: 100%25%0Aslow)"
+        )

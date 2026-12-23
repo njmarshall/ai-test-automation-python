@@ -71,6 +71,7 @@ HealingResult — PASS or REJECTED
 - **37 AI-generated tests** via Anthropic SDK (FHIR, Insurance, Fintech)
 - **9 Playwright UI tests** across 3 domains
 - **17 parallel CI jobs** running on every push
+- **Non-blocking performance jobs**: Performance Baseline Tests and k6 Performance Baseline call the public HAPI FHIR server, which we do not control. If it is slow or down, the job shows as failed and a warning in the run summary gives the measured ms and the limit, but the workflow still passes. The SLA defaults are checked in the unit tests, which do block
 - **49 unit tests** — 21 JIRA notifier, 19 SelfHealReport builder, 9 BaseTestGenerator; mocked, fast, no API calls
 - **3 customer journey oracle tests** — prior authorization approval and denial, defect and fix
 - **15 SQL data quality tests** — NULL, uniqueness, range, and schema checks across 3 domains

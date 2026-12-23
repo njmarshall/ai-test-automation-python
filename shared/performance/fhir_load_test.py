@@ -40,7 +40,7 @@ Usage
         --host https://hapi.fhir.org/baseR4
 
     # Run pytest performance assertions
-    pytest projects/healthcare_fhir/api/tests/test_performance_baseline.py -v
+    pytest tests/performance/ -v
 
 SLA Thresholds (FHIR R4 HAPI sandbox)
 --------------------------------------
@@ -112,6 +112,20 @@ class PerformanceResult:
             f"{self.duration_ms:.0f}ms / {self.sla_limit_ms}ms SLA | "
             f"{outcome}"
         )
+
+    def github_warning(self) -> str:
+        """
+        A GitHub Actions ::warning:: line with the measured ms and the limit.
+
+        The performance job is non-blocking, so this annotation is what makes
+        a slow run visible in the run summary.
+        """
+        message = f"{self.operation} took {self.duration_ms:.0f} ms, limit {self.sla_limit_ms} ms"
+        if not self.got_response:
+            message += f" (no response: {self.error})"
+        # Workflow commands are one line; GitHub decodes these escapes.
+        message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        return f"::warning title=FHIR latency::{message}"
 
 
 def _resource_id(response) -> Optional[str]:

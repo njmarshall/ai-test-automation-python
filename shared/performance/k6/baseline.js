@@ -16,6 +16,7 @@ import { Trend, Rate } from 'k6/metrics';
 import { BASE_URL, HEADERS, buildPatientPayload,
          extractPatientId, fhirChecks } from './utils/fhir_helpers.js';
 import { BASELINE_THRESHOLDS } from './utils/thresholds.js';
+import { latencyWarnings } from './utils/github_warnings.js';
 
 // Custom metrics
 const createDuration = new Trend('fhir_create_duration', true);
@@ -101,4 +102,9 @@ export function handleSummary(data) {
   console.log(`p95 duration      : ${data.metrics.http_req_duration?.values['p(95)']?.toFixed(0)}ms`);
   console.log(`Error rate        : ${(data.metrics.http_req_failed?.values?.rate * 100)?.toFixed(2)}%`);
   console.log('========================\n');
+
+  // Same per-request limits as fhirChecks. Delete checks do not count in fhir_error_rate.
+  return {
+    stdout: latencyWarnings(data, { fhir_create_duration: 3000, fhir_read_duration: 2000 }),
+  };
 }
