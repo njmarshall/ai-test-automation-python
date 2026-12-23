@@ -36,7 +36,7 @@ class TestFhirPerformanceBaseline:
 
     def test_create_patient_within_sla(self, report_latency) -> None:
         """POST /Patient must respond within 4000ms."""
-        checker = FhirPerformanceChecker(sla=FhirSLA(create_ms=1))
+        checker = FhirPerformanceChecker(sla=FhirSLA(create_ms=4000))
         result  = checker.measure_create_patient()
 
         report_latency(result)
