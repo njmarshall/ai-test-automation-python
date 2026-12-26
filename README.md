@@ -2,9 +2,9 @@
 
 [![CI](https://github.com/njmarshall/ai-test-automation-python/actions/workflows/ci.yml/badge.svg)](https://github.com/njmarshall/ai-test-automation-python/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.13-blue.svg)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/tests-399%20passing-brightgreen.svg)](https://github.com/njmarshall/ai-test-automation-python)
+[![Tests](https://img.shields.io/badge/tests-879%20passing-brightgreen.svg)](https://github.com/njmarshall/ai-test-automation-python)
 [![Domains](https://img.shields.io/badge/domains-4-orange.svg)](https://github.com/njmarshall/ai-test-automation-python)
-[![CI Jobs](https://img.shields.io/badge/CI%20jobs-17%20parallel-success.svg)](https://github.com/njmarshall/ai-test-automation-python/actions)
+[![CI Jobs](https://img.shields.io/badge/CI%20jobs-24%20parallel-success.svg)](https://github.com/njmarshall/ai-test-automation-python/actions)
 
 Production-grade AI-powered test automation framework across healthcare FHIR, insurance, fintech, and payments domains. Built with enterprise design patterns, AI test generation, self-healing agents, and a complete AI quality pipeline.
 
@@ -56,7 +56,7 @@ HealingResult — PASS or REJECTED
 
 | Project | API Tests | UI Tests | AI-Generated | Async Tests |
 |---|---|---|---|---|
-| healthcare_fhir | FHIR R4 Patient, Encounter, Observation | HAPI FHIR explorer (Playwright) | 10 tests | AsyncPoller + EventSequencer |
+| healthcare_fhir | FHIR R4 Patient, Encounter, Observation | HAPI FHIR explorer (Playwright) | 9 tests | AsyncPoller + EventSequencer |
 | insurance | Policy CRUD (JSONPlaceholder) | JSONPlaceholder docs (Playwright) | 12 tests | AsyncPoller |
 | fintech | Coinbase market data, exchange rates, spot prices | Coinbase price page (Playwright) | 15 tests | AsyncPoller + EventSequencer |
 | weather | Open-Meteo forecast and archive: contract checks, structure drift (shared/contract/shape_diff.py). Live tests need RUN_LIVE_WEATHER=1 | n/a | n/a | n/a |
@@ -67,12 +67,46 @@ HealingResult — PASS or REJECTED
 
 ## Test Coverage
 
-- **362 passed, 1 skipped** across all domains
-- **37 AI-generated tests** via Anthropic SDK (FHIR, Insurance, Fintech)
+Counts from the JUnit reports of [CI run 51882888611](https://github.com/njmarshall/ai-test-automation-python/actions/runs/51882888611) on `main` (commit `2103664`, 2026-12-26 UTC):
+
+| CI job | Run | Passed | Failed | Skipped | Xfailed | Blocks the build? |
+|---|---|---|---|---|---|---|
+| Unit Tests | 577 | 577 | 0 | 0 | 0 | Yes |
+| FHIR API Tests | 96 | 94 | 0 | 2 | 0 | Yes |
+| FHIR Async Tests | 3 | 3 | 0 | 0 | 0 | Yes |
+| FHIR UI Tests (Playwright) | 3 | 3 | 0 | 0 | 0 | Yes |
+| Guardrails Tests | 14 | 14 | 0 | 0 | 0 | Yes |
+| Observability Tests | 10 | 10 | 0 | 0 | 0 | Yes |
+| Self Healing Agent Tests | 7 | 7 | 0 | 0 | 0 | Yes |
+| DeepEval LLM Evaluation | 2 | 2 | 0 | 0 | 0 | Yes |
+| Customer Journey Oracle Tests | 21 | 21 | 0 | 0 | 0 | Yes |
+| Patient Scheduling Oracle Tests | 6 | 6 | 0 | 0 | 0 | Yes |
+| Insurance API Tests | 20 | 20 | 0 | 0 | 0 | Yes |
+| Insurance Async Tests | 3 | 3 | 0 | 0 | 0 | Yes |
+| Insurance UI Tests (Playwright) | 3 | 3 | 0 | 0 | 0 | Yes |
+| Fintech Market Data Tests | 59 | 59 | 0 | 0 | 0 | Yes |
+| Async Polling Tests | 4 | 4 | 0 | 0 | 0 | Yes |
+| Event Sequencer Tests | 3 | 3 | 0 | 0 | 0 | Yes |
+| Fintech UI Tests (Playwright) | 3 | 1 | 0 | 2 | 0 | No (`continue-on-error`) |
+| Payment Idempotency Tests | 44 | 44 | 0 | 0 | 0 | Yes |
+| SQL Data Quality Tests | 15 | 15 | 0 | 0 | 0 | Yes |
+| Cross-framework benchmark, API ([Known issues](#known-issues)) | 30 | 29 | 0 | 0 | 1 | Yes |
+| Cross-framework benchmark, UI (Playwright) | 3 | 3 | 0 | 0 | 0 | Yes |
+| Performance Baseline Tests | 2 | 2 | 0 | 0 | 0 | No (`continue-on-error`) |
+| k6 Performance Baseline | n/a (k6 script, no pytest tests) | | | | | No (`continue-on-error`) |
+| Shared Module Coverage Gate | n/a (reruns the unit-marked tests for coverage, not counted) | | | | | Yes |
+| **Total** | **928** | **923** | **0** | **4** | **1** | |
+
+44 tests run in two jobs (for example, the Guardrails tests also run in FHIR API Tests), so the 928 results come from **884 different tests: 879 passed, 4 skipped, 1 xfailed**.
+
+- **4 skipped**: 2 Fintech UI tests (Cloudflare bot check on the third-party site), 1 prior authorization scenario that needs peer review, and 1 quarantined FHIR search test
+- **1 xfailed by design**: a known upstream bug, see [Known issues](#known-issues)
+- **4 quarantined tests** in [`tests/flaky_registry.json`](tests/flaky_registry.json), each with an owner, a cause, an exit plan and a review date: 3 may be retried and passed on the first try in this run (Fintech buy/sell price, FHIR delete patient, DeepEval relevance), 1 is skipped (FHIR search by family name)
+- **36 AI-generated tests** via Anthropic SDK (FHIR, Insurance, Fintech)
 - **9 Playwright UI tests** across 3 domains
-- **17 parallel CI jobs** running on every push
+- **24 parallel CI jobs** running on every push, plus a results summary job
 - **Non-blocking performance jobs**: Performance Baseline Tests and k6 Performance Baseline call the public HAPI FHIR server, which we do not control. If it is slow or down, the job shows as failed and a warning in the run summary gives the measured ms and the limit, but the workflow still passes. The SLA defaults are checked in the unit tests, which do block
-- **49 unit tests** — 21 JIRA notifier, 19 SelfHealReport builder, 9 BaseTestGenerator; mocked, fast, no API calls
+- **577 unit tests** — including 20 JIRA notifier, 19 SelfHealReport builder, 10 BaseTestGenerator; mocked, fast, no API calls
 - **3 customer journey oracle tests** — prior authorization approval and denial, defect and fix
 - **15 SQL data quality tests** — NULL, uniqueness, range, and schema checks across 3 domains
 
