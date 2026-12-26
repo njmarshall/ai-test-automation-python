@@ -1,3 +1,13 @@
+## 2026-12-22
+- ci(performance): a slow or unavailable public HAPI FHIR server no longer fails PR checks (tracker row 46)
+  - performance-tests and k6-baseline are non-blocking (job-level continue-on-error: true), because hapi.fhir.org is
+    a server we do not control. The JUnit upload is unchanged
+  - removed --reruns 2 --reruns-delay 5 from the performance command: reruns hide slowness
+  - a missed latency limit writes a GitHub ::warning:: with the measured ms and the limit, in both jobs. New
+    PerformanceResult.github_warning() and shared/performance/k6/utils/github_warnings.js
+  - test_performance_sla_configuration makes no HTTP calls, so it moved from tests/performance to
+    tests/unit/test_fhir_performance_checker.py and stays in the blocking gate
+
 ## 2026-12-21
 - test(petstore): known upstream issue test for swagger-api/swagger-petstore#263, the same as the Java
   updateUser_differentId_knownIssue263

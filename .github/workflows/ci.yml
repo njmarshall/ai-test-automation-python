@@ -656,11 +656,17 @@ jobs:
           path: reports/
 
   # ------------------------------------------------------------------ #
-  #  Performance Baseline Tests                                         #
+  #  Performance Baseline Tests (non-blocking)                          #
   # ------------------------------------------------------------------ #
+  # hapi.fhir.org is a public server we do not control: when it is slow or
+  # down, that says nothing about the change in the PR.
+  # continue-on-error: a failure is shown on this job but never fails the build.
+  # Each breach writes a ::warning:: with the measured ms and the limit.
+  # No --reruns: a retry hides slowness. The SLA defaults are checked in tests/unit.
   performance-tests:
     name: Performance Baseline Tests
     runs-on: ubuntu-24.04
+    continue-on-error: true
 
     steps:
       - name: Checkout code
@@ -681,9 +687,7 @@ jobs:
             --junitxml=reports/performance-tests.xml \
             -v \
             --tb=short \
-            --no-header \
-            --reruns 2 \
-            --reruns-delay 5
+            --no-header
 
       - name: Upload JUnit report
         if: always()
@@ -693,11 +697,16 @@ jobs:
           path: reports/
 
   # ------------------------------------------------------------------ #
-  #  k6 Performance Baseline                                            #
+  #  k6 Performance Baseline (non-blocking)                             #
   # ------------------------------------------------------------------ #
+  # hapi.fhir.org is a public server we do not control: when it is slow or
+  # down, that says nothing about the change in the PR.
+  # continue-on-error: a failure is shown on this job but never fails the build.
+  # Each breach writes a ::warning:: with the measured ms and the limit.
   k6-baseline:
     name: k6 Performance Baseline
     runs-on: ubuntu-24.04
+    continue-on-error: true
 
     steps:
       - name: Checkout code
