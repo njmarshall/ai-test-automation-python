@@ -1,3 +1,14 @@
+## 2026-12-25
+- docs(readme): real test counts from CI instead of stale ones (tracker row 45)
+  - source: the JUnit reports of CI run 51882888611 on main (2103664, 2026-12-26 UTC). 928 results in 22 pytest jobs:
+    923 passed, 0 failed, 4 skipped, 1 xfailed. 44 tests run in two jobs, so 884 different tests: 879 passed
+  - new per-job table with a total and a "Blocks the build?" column. Non-blocking: Fintech UI, Performance Baseline, k6
+  - badges: tests 399 -> 879 passing, CI jobs 17 -> 24 parallel
+  - replaced "362 passed, 1 skipped", "49 unit tests" (now 577), "37 AI-generated tests" (now 36; FHIR 10 -> 9) and
+    "17 parallel CI jobs" (now 24, plus the results summary job)
+  - lists the 4 skipped tests, the 1 xfail by design and the 4 quarantined tests from tests/flaky_registry.json. The 3
+    that may be retried passed on the first try: their job logs have no RERUN line and no "rerun" in the pytest summary
+
 ## 2026-12-22
 - ci(performance): a slow or unavailable public HAPI FHIR server no longer fails PR checks (tracker row 46)
   - performance-tests and k6-baseline are non-blocking (job-level continue-on-error: true), because hapi.fhir.org is
