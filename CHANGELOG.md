@@ -1,3 +1,14 @@
+## 2026-12-26
+- test(integration): the staging-only prior authorization test is now visible in CI as skipped (tracker row 55)
+  - before: no CI job named tests/integration/test_customer_journey_contract.py and the test had no marker, so
+    test_patient_can_use_approved_authorization was in no report. The staging rule was only in its docstring
+  - new staging_only marker and skip_staging_only() in shared/config/environment.py, the opposite of sandbox_only: runs
+    only when TEST_ENV=staging. The skip happens before any fixture starts, so no browser and no network call in CI
+  - the file is added to the Patient Scheduling Oracle job: 6 passed, 1 skipped, with the reason "staging_only: needs
+    an authorized staging environment, see docstring, TEST_ENV=test"
+  - 4 new unit test cases in tests/unit/test_environment.py. One fails if the test loses its marker or leaves ci.yml
+  - pytest -m unit: 690 passed, 1 skipped; coverage gate passes (overall 90.1%)
+
 ## 2026-12-25
 - docs(readme): real test counts from CI instead of stale ones (tracker row 45)
   - source: the JUnit reports of CI run 51882888611 on main (2103664, 2026-12-26 UTC). 928 results in 22 pytest jobs:

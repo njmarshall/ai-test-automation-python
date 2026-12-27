@@ -811,9 +811,11 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      # test_customer_journey_contract.py is staging_only: reported as skipped here, never run.
       - name: Run Patient Scheduling Oracle tests
         run: |
           pytest tests/integration/test_patient_scheduling_oracle.py \
+            tests/integration/test_customer_journey_contract.py \
             --junitxml=reports/scheduling-oracle-tests.xml \
             -v \
             --tb=short \

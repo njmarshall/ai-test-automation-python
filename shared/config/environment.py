@@ -16,6 +16,10 @@ Why it matters: some tests encode how the FAKE behaves, for example
 Those tests carry @pytest.mark.sandbox_only and run only when TEST_ENV is test.
 In staging or production they are skipped, with the reason in the report.
 
+The opposite case is @pytest.mark.staging_only: tests that need a real deployed
+system with test data. They run only when TEST_ENV is staging, and are skipped
+in test and production, with the reason in the report.
+
 A misspelled TEST_ENV raises an error. A typo must not silently mean "test".
 """
 
@@ -47,6 +51,22 @@ def skip_sandbox_only(items: Iterable, environ: Optional[dict] = None) -> int:
     skipped = 0
     for item in items:
         if item.get_closest_marker("sandbox_only"):
+            item.add_marker(marker)
+            skipped += 1
+    return skipped
+
+
+def skip_staging_only(items: Iterable, environ: Optional[dict] = None) -> int:
+    """Skip every @staging_only test unless TEST_ENV is staging. Returns how many were skipped."""
+    env = get_test_env(environ)
+    if env == "staging":
+        return 0
+    marker = pytest.mark.skip(
+        reason=f"staging_only: needs an authorized staging environment, see docstring, TEST_ENV={env}"
+    )
+    skipped = 0
+    for item in items:
+        if item.get_closest_marker("staging_only"):
             item.add_marker(marker)
             skipped += 1
     return skipped
