@@ -20,12 +20,14 @@ Design principles:
 
 Run only in an authorized staging environment with synthetic data.
 Do not run against production.
+The staging_only marker enforces this: skipped unless TEST_ENV=staging.
 """
 from __future__ import annotations
 
 import time
 from datetime import date
 
+import pytest
 import requests
 from playwright.sync_api import expect
 
@@ -67,6 +69,7 @@ def wait_for_approval(api: requests.Session, status_url: str) -> dict:
 
 # ── test ──────────────────────────────────────────────────────────────────────
 
+@pytest.mark.staging_only
 def test_patient_can_use_approved_authorization(page, test_patient, settings):
     """
     Customer outcome: a patient who submits a prior authorization

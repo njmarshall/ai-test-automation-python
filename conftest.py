@@ -1,7 +1,8 @@
 """
 Root conftest: run-wide hooks.
 
-Environment guard: tests marked sandbox_only are skipped unless TEST_ENV=test.
+Environment guard: tests marked sandbox_only are skipped unless TEST_ENV=test,
+and tests marked staging_only are skipped unless TEST_ENV=staging.
 
 LLM cost telemetry (shared/observability/llm_cost.py): tags each Claude
 call with the test that made it. The report is written only when
@@ -12,7 +13,7 @@ counts, and a report of fake spending would hide real drift.
 
 import os
 
-from shared.config.environment import skip_sandbox_only
+from shared.config.environment import skip_sandbox_only, skip_staging_only
 from shared.observability.llm_cost import LEDGER
 
 # pytester runs small throwaway pytest sessions inside a test
@@ -23,6 +24,8 @@ pytest_plugins = ["pytester"]
 def pytest_collection_modifyitems(config, items):
     # @pytest.mark.sandbox_only tests run only when TEST_ENV is test (shared/config/environment.py).
     skip_sandbox_only(items)
+    # @pytest.mark.staging_only tests run only when TEST_ENV is staging.
+    skip_staging_only(items)
 
 
 def pytest_runtest_setup(item):

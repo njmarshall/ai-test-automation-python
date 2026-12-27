@@ -1,7 +1,7 @@
 """
 test_environment.py
 -------------------
-TEST_ENV and the sandbox_only guard (shared/config/environment.py).
+TEST_ENV and the sandbox_only and staging_only guards (shared/config/environment.py).
 """
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ import textwrap
 
 import pytest
 
-from shared.config.environment import ENVIRONMENTS, get_test_env, skip_sandbox_only
+from shared.config.environment import ENVIRONMENTS, get_test_env, skip_sandbox_only, skip_staging_only
 
 pytestmark = pytest.mark.unit
 
@@ -71,6 +71,38 @@ def test_end_to_end_through_the_root_hook(pytester, monkeypatch):
     pytester.runpytest().assert_outcomes(passed=2)
     monkeypatch.setenv("TEST_ENV", "production")
     pytester.runpytest().assert_outcomes(passed=1, skipped=1)
+
+
+class _StagingItem(_Item):
+    def get_closest_marker(self, name):
+        return object() if (name == "staging_only" and self.sandbox) else None
+
+
+@pytest.mark.parametrize("env", [e for e in ENVIRONMENTS if e != "staging"])
+def test_staging_only_is_skipped_outside_staging(env):
+    staging, normal = _StagingItem(True), _StagingItem(False)
+    assert skip_staging_only([staging, normal], {"TEST_ENV": env}) == 1
+    assert len(staging.marks) == 1 and not normal.marks
+    reason = staging.marks[0].kwargs["reason"]
+    assert reason.startswith("staging_only: needs an authorized staging environment") and env in reason
+
+
+def test_staging_only_runs_in_staging():
+    staging = _StagingItem(True)
+    assert skip_staging_only([staging], {"TEST_ENV": "staging"}) == 0
+    assert not staging.marks
+
+
+def test_the_customer_journey_test_is_tagged_and_in_ci():
+    """It must keep its staging_only tag (no network in CI) and stay in a CI job (visible as skipped)."""
+    import re
+    from pathlib import Path
+    path = "tests/integration/test_customer_journey_contract.py"
+    assert re.search(r"@pytest\.mark\.staging_only\s+def test_patient_can_use_approved_authorization\(",
+                     Path(path).read_text()), "lost its staging_only tag"
+    commands = [line for line in Path(".github/workflows/ci.yml").read_text().splitlines()
+                if not line.lstrip().startswith("#")]
+    assert any(path in line for line in commands), "no CI job collects it"
 
 
 def test_the_insurance_fake_dependent_tests_are_tagged():
